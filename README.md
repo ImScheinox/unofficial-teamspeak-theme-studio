@@ -1,13 +1,91 @@
-# Inoffizielles TeamSpeak Theme-Studio
+# Unofficial TeamSpeak Theme Studio
 
-*Unofficial TeamSpeak Theme Studio*
+*Inoffizielles TeamSpeak Theme-Studio* · **English** · [Deutsch](#deutsch)
 
 > [!CAUTION]
-> **Vibecoded, ungeprüft, auf eigene Gefahr.** Code, Notizen und Dokumentation hat eine KI (Claude) im Gespräch mit dem Autor geschrieben. Getestet wurde mit TeamSpeak 6 (Beta) unter Windows. Ein exportiertes Theme ändert nur das Aussehen des Clients, kann ihn aber unlesbar machen: Dann den Theme-Ordner unter `%APPDATA%\TeamSpeak\Default\extensions\` löschen oder im Client auf das Standard-Theme zurückschalten. Das Aufnahme-Skript läuft in den Entwicklerwerkzeugen deines Clients und Aufnahmen enthalten zunächst private Daten: Lies, was du ausführst, und prüfe alles vor dem Veröffentlichen. Keine Gewährleistung, kein Support.
->
 > **Vibecoded, unaudited, your risk.** Code, notes and docs were written by an AI (Claude) in conversation with the author, and tested with TeamSpeak 6 (beta) on Windows. An exported theme only changes how the client looks, but it can make it unreadable: delete the theme folder in `%APPDATA%\TeamSpeak\Default\extensions\` or switch back to the default theme. The capture script runs in your client's developer tools, and captures contain private data until sanitized: read what you run and check everything before publishing. No warranty, no support.
+>
+> **Vibecoded, ungeprüft, auf eigene Gefahr.** Code, Notizen und Dokumentation hat eine KI (Claude) im Gespräch mit dem Autor geschrieben. Getestet wurde mit TeamSpeak 6 (Beta) unter Windows. Ein exportiertes Theme ändert nur das Aussehen des Clients, kann ihn aber unlesbar machen: Dann den Theme-Ordner unter `%APPDATA%\TeamSpeak\Default\extensions\` löschen oder im Client auf das Standard-Theme zurückschalten. Das Aufnahme-Skript läuft in den Entwicklerwerkzeugen deines Clients und Aufnahmen enthalten zunächst private Daten: Lies, was du ausführst, und prüfe alles vor dem Veröffentlichen. Keine Gewährleistung, kein Support.
 
-**Deutsch** · [English below](#english)
+## English
+
+An unofficial, browser-based theme editor for TeamSpeak 6. The preview is a replica of the real client using its original CSS: click an element to see which colors apply there, and export a ready-to-use theme package for the client.
+
+**Open the studio:** https://imscheinox.github.io/unofficial-teamspeak-theme-studio/
+
+- **Starter:** pick three colors, everything else is derived, with contrast checks
+- **All base colors:** adjust 14 color roles individually
+- **Expert mode:** every variable, shapes, spacing, fonts and 41 style options
+- Import and check existing themes, drafts, English and German
+- Everything runs locally in your browser, nothing is uploaded
+
+### Installing a theme
+
+1. Click **Export** in the studio. A ZIP file is downloaded.
+2. Unzip it to `%APPDATA%\TeamSpeak\Default\extensions\` (Windows).
+3. In the client, enable "User theme" under **Settings → Appearance** and select the theme.
+
+### Repository layout
+
+| Path | Content |
+|---|---|
+| `index.html` | the finished page (built, do not edit by hand) |
+| `src/template.html` | page with the studio's interface, styles and logic |
+| `src/real.js` | client replica: rendering, navigation, inspecting |
+| `src/vars.json` | all client variables with dark and light values |
+| `src/i18n/` | English translations (studio and client interface); German is the source text |
+| `client/` | captured client views, CSS and icons (© TeamSpeak, see `NOTICE.md`) |
+| `fonts/` | locally hosted fonts |
+| `tools/` | build, capture, sanitize, thumbnails, test |
+
+### Building the page
+
+Only Python 3 is required.
+
+```bash
+python3 tools/build.py
+```
+
+Then test `index.html` locally, for example with `python3 -m http.server` and open http://localhost:8000. Opening `index.html` directly from disk does not work, because the browser then blocks loading the client files.
+
+### Re-capturing after a TeamSpeak update
+
+If TeamSpeak changes its interface, the replica is re-captured from your own client.
+
+1. **Start TeamSpeak with a debug port:** `TeamSpeak.exe --remote-debugging-port=9222`
+2. Open `chrome://inspect` in Chrome and click **inspect** on the `tsui://default` window under "Remote Target".
+3. Paste the contents of `tools/capture/ts-capture.js` into the console.
+4. Open each view you want in the client and capture it with **Ctrl+Alt+H**.
+5. Save everything as `ts-capture.json` with **Ctrl+Alt+D**. If that does not work, copy it to the clipboard block by block with **Ctrl+Alt+J** and save each block as a text file.
+6. Merge, sanitize and build. `<client_ui>` is the `html/client_ui` folder of your TeamSpeak installation:
+
+```bash
+python3 tools/merge_capture.py work/capture.json ts-capture.json
+python3 tools/sanitize.py work/capture.json <client_ui> --out work
+#   edit tools/views.json: capture number -> [group, view name]
+python3 tools/build_client.py work/capture.san.json <client_ui>
+python3 tools/build.py
+```
+
+7. Optional thumbnails and test (need Playwright: `pip install playwright pillow` and `python -m playwright install chromium`):
+
+```bash
+python3 tools/thumbs.py
+python3 tools/smoke_test.py
+```
+
+#### Privacy when capturing
+
+The capture comes from your real client. `sanitize.py` replaces names, messages, links, addresses and theme identifiers with placeholders. The `work/` folder holds the raw capture and the original-to-placeholder map (`map.json`) and is excluded via `.gitignore`. **Never commit it.** `smoke_test.py` uses `work/map.json` to check that no original names remain in the views. Also look through the gallery before every commit.
+
+### License
+
+The code is under the [MIT license](LICENSE). The TeamSpeak client material in `client/` is © TeamSpeak Systems GmbH and used with permission, see [NOTICE.md](NOTICE.md). TeamSpeak is a trademark of TeamSpeak Systems GmbH. This is a community project and not an official product of TeamSpeak Systems GmbH.
+
+---
+
+<a id="deutsch"></a>
+## Deutsch
 
 Ein inoffizieller Theme-Editor für TeamSpeak 6 im Browser. Die Vorschau ist eine Nachbildung des echten Clients mit dessen Original-CSS: Klick auf ein Element zeigt, welche Farben dort wirken, und am Ende entsteht ein fertiges Theme-Paket für den Client.
 
@@ -19,13 +97,13 @@ Ein inoffizieller Theme-Editor für TeamSpeak 6 im Browser. Die Vorschau ist ein
 - Import und Prüfung vorhandener Themes, Entwürfe, Deutsch und Englisch
 - Alles läuft lokal im Browser, es wird nichts hochgeladen
 
-## Theme im Client installieren
+### Theme im Client installieren
 
 1. Im Studio auf **Exportieren** klicken. Es wird eine ZIP-Datei heruntergeladen.
 2. Die ZIP entpacken nach `%APPDATA%\TeamSpeak\Default\extensions\` (Windows).
 3. Im Client unter **Einstellungen → Erscheinungsbild** „Benutzer-Theme“ einschalten und das Theme wählen.
 
-## Aufbau des Repos
+### Aufbau des Repos
 
 | Pfad | Inhalt |
 |---|---|
@@ -38,7 +116,7 @@ Ein inoffizieller Theme-Editor für TeamSpeak 6 im Browser. Die Vorschau ist ein
 | `fonts/` | lokal eingebundene Schriften |
 | `tools/` | Bauen, Aufnehmen, Anonymisieren, Vorschaubilder, Test |
 
-## Seite bauen
+### Seite bauen
 
 Nur Python 3 wird gebraucht.
 
@@ -48,7 +126,7 @@ python3 tools/build.py
 
 Danach `index.html` lokal testen, zum Beispiel mit `python3 -m http.server` und http://localhost:8000 öffnen. Direktes Öffnen per Doppelklick funktioniert nicht, weil der Browser dann die Client-Dateien nicht laden darf.
 
-## Nach einem TeamSpeak-Update neu aufnehmen
+### Nach einem TeamSpeak-Update neu aufnehmen
 
 Ändert TeamSpeak seine Oberfläche, wird die Nachbildung neu aus dem eigenen Client aufgenommen.
 
@@ -78,39 +156,6 @@ python3 tools/smoke_test.py
 
 Die Aufnahme kommt aus deinem echten Client. `sanitize.py` ersetzt Namen, Nachrichten, Links, Adressen und Theme-Kennungen durch Platzhalter. Der Ordner `work/` enthält die Rohdaten und die Zuordnung Original → Ersatz (`map.json`) und ist per `.gitignore` ausgeschlossen. **Lade ihn nie hoch.** `smoke_test.py` prüft mit `work/map.json`, ob noch Original-Namen in den Ansichten stehen. Schau dir vor jedem Commit zusätzlich die Galerie an.
 
-## Lizenz
+### Lizenz
 
 Der Code steht unter der [MIT-Lizenz](LICENSE). Das Material des TeamSpeak-Clients in `client/` ist © TeamSpeak Systems GmbH und wird mit Genehmigung verwendet, siehe [NOTICE.md](NOTICE.md). TeamSpeak ist eine Marke der TeamSpeak Systems GmbH. Dieses Projekt ist ein Community-Projekt und kein offizielles Produkt der TeamSpeak Systems GmbH.
-
----
-
-<a id="english"></a>
-## English
-
-An unofficial, browser-based theme editor for TeamSpeak 6. The preview is a replica of the real client using its original CSS: click an element to see which colors apply there, and export a ready-to-use theme package for the client.
-
-**Open the studio:** https://imscheinox.github.io/unofficial-teamspeak-theme-studio/
-
-- **Starter:** pick three colors, everything else is derived, with contrast checks
-- **All base colors:** adjust 14 color roles individually
-- **Expert mode:** every variable, shapes, spacing, fonts and 41 style options
-- Import and check existing themes, drafts, German and English
-- Everything runs locally in your browser, nothing is uploaded
-
-### Installing a theme
-
-1. Click **Export** in the studio. A ZIP file is downloaded.
-2. Unzip it to `%APPDATA%\TeamSpeak\Default\extensions\` (Windows).
-3. In the client, enable "User theme" under **Settings → Appearance** and select the theme.
-
-### Building
-
-Only Python 3 is required: `python3 tools/build.py`. Test locally with `python3 -m http.server` and open http://localhost:8000. Opening `index.html` directly from disk does not work, because the browser then blocks loading the client files.
-
-### Re-capturing after a TeamSpeak update
-
-Start TeamSpeak with `--remote-debugging-port=9222`, inspect `tsui://default` via `chrome://inspect`, paste `tools/capture/ts-capture.js` into the console, capture each view with **Ctrl+Alt+H** and save with **Ctrl+Alt+D**. Then run `merge_capture.py`, `sanitize.py`, adjust `tools/views.json`, and run `build_client.py` and `build.py` (see the commands above). Never commit the `work/` folder: it contains the raw capture and the original-to-placeholder map.
-
-### License
-
-Code: [MIT](LICENSE). TeamSpeak client material in `client/` is © TeamSpeak Systems GmbH, used with permission, see [NOTICE.md](NOTICE.md). TeamSpeak is a trademark of TeamSpeak Systems GmbH. This is a community project, not an official TeamSpeak product.

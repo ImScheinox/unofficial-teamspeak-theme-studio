@@ -1,16 +1,4 @@
-# Hinweise zu Marken und Urheberrecht / Trademark and copyright notice
-
-**Deutsch**
-
-TeamSpeak ist eine Marke der TeamSpeak Systems GmbH.
-
-Der Ordner `client/` enthält Material aus dem TeamSpeak-Client: das CSS der Oberfläche (`client/css.json`), Icons (`client/icons.json`, `client/ic/`) und den Aufbau der Oberfläche (`client/v*.html`). Dieses Material ist © TeamSpeak Systems GmbH und wird mit Genehmigung verwendet. Es fällt **nicht** unter die MIT-Lizenz dieses Projekts und darf nicht losgelöst von diesem Projekt weiterverwendet werden.
-
-Alle Namen, Nachrichten und Inhalte in den nachgebildeten Ansichten sind Platzhalter.
-
-Das Inoffizielles TeamSpeak Theme-Studio ist ein Community-Projekt und kein offizielles Produkt der TeamSpeak Systems GmbH.
-
-Schriften in `fonts/` (falls vorhanden): Noto Sans und Geist, SIL Open Font License 1.1.
+# Trademark and copyright notice / Hinweise zu Marken und Urheberrecht
 
 **English**
 
@@ -23,3 +11,15 @@ All names, messages and content in the replicated views are placeholders.
 The Unofficial TeamSpeak Theme Studio is a community project and not an official product of TeamSpeak Systems GmbH.
 
 Fonts in `fonts/` (if present): Noto Sans and Geist, SIL Open Font License 1.1.
+
+**Deutsch**
+
+TeamSpeak ist eine Marke der TeamSpeak Systems GmbH.
+
+Der Ordner `client/` enthält Material aus dem TeamSpeak-Client: das CSS der Oberfläche (`client/css.json`), Icons (`client/icons.json`, `client/ic/`) und den Aufbau der Oberfläche (`client/v*.html`). Dieses Material ist © TeamSpeak Systems GmbH und wird mit Genehmigung verwendet. Es fällt **nicht** unter die MIT-Lizenz dieses Projekts und darf nicht losgelöst von diesem Projekt weiterverwendet werden.
+
+Alle Namen, Nachrichten und Inhalte in den nachgebildeten Ansichten sind Platzhalter.
+
+Das Inoffizielles TeamSpeak Theme-Studio ist ein Community-Projekt und kein offizielles Produkt der TeamSpeak Systems GmbH.
+
+Schriften in `fonts/` (falls vorhanden): Noto Sans und Geist, SIL Open Font License 1.1.

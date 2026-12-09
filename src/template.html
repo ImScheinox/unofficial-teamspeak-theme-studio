@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Inoffizielles TeamSpeak Theme-Studio</title>
-<meta name="description" content="Inoffizieller Theme-Editor für TeamSpeak 6: Farben am echten Client einstellen und als Theme-Paket exportieren. / Unofficial theme editor for TeamSpeak 6: style the real client and export a theme package.">
-<meta property="og:title" content="Inoffizielles TeamSpeak Theme-Studio / Unofficial TeamSpeak Theme Studio">
-<meta property="og:description" content="Farben am echten TeamSpeak-Client einstellen und als Theme exportieren. Style the real TeamSpeak client and export a theme.">
+<title>Unofficial TeamSpeak Theme Studio</title>
+<meta name="description" content="Unofficial theme editor for TeamSpeak 6: style the real client and export a theme package. / Inoffizieller Theme-Editor für TeamSpeak 6: Farben am echten Client einstellen und als Theme-Paket exportieren.">
+<meta property="og:title" content="Unofficial TeamSpeak Theme Studio">
+<meta property="og:description" content="Style the real TeamSpeak client and export a theme. Farben am echten TeamSpeak-Client einstellen und als Theme exportieren.">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230C1326'/%3E%3Ccircle cx='11' cy='12' r='5' fill='%231588FA'/%3E%3Ccircle cx='21' cy='12' r='5' fill='%23ff4f00'/%3E%3Ccircle cx='16' cy='21' r='5' fill='%2313F78D'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="fonts/fonts.css">
@@ -744,7 +744,7 @@ $('#p-simple').addEventListener('click',e=>{
 });
 function msg2(t){let n=$('#simpleMsg');if(!n){n=document.createElement('p');n.id='simpleMsg';n.className='note';$('#roles').before(n)}n.textContent=t;clearTimeout(msg2.t);msg2.t=setTimeout(()=>n.textContent='',4000)}
 /* ===== Sprache: Deutsch (Quelle) und Englisch (Übersetzung der angezeigten Texte) ===== */
-const LANG=(()=>{try{const s=localStorage.getItem('ts-theme-studio-lang');if(s==='de'||s==='en')return s}catch(e){}return /^de\b/i.test(navigator.language||'de')?'de':'en'})();
+const LANG=(()=>{try{const s=localStorage.getItem('ts-theme-studio-lang');if(s==='de'||s==='en')return s}catch(e){}return 'en'})();
 const I18N=JSON.parse(document.getElementById('i18n').textContent);
 const I18N_TOK=/„[^“]+“|--[\w-]+|#[0-9a-fA-F]{3,8}\b|\d+(?:[.,]\d+)*|\b(?:Dark|Light)\b/g;
 const i18nCache=new Map();
@@ -771,7 +771,7 @@ function startI18n(){
   document.documentElement.lang=LANG;
   const b=$('#langBtn');if(b){b.textContent=LANG==='en'?'DE':'EN';b.title=LANG==='en'?'Auf Deutsch umschalten':'Switch to English';b.setAttribute('aria-label',b.title);
     b.onclick=()=>{try{save();localStorage.setItem('ts-theme-studio-lang',LANG==='en'?'de':'en')}catch(e){}location.reload()}}
-  if(LANG!=='en')return;
+  if(LANG!=='en'){document.title='Inoffizielles TeamSpeak Theme-Studio';return}
   document.title='Unofficial TeamSpeak Theme Studio';trNode(document.body);
   i18nObserve(document.body);
   /* Texte, die nicht im DOM landen */

@@ -1,4 +1,4 @@
-// Inoffizielles TeamSpeak Theme-Studio – Erfassung der Client-Oberfläche
+// Unofficial TeamSpeak Theme Studio – capture of the client interface (Erfassung der Client-Oberfläche)
 // In die DevTools-Konsole des TeamSpeak-Clients einfügen (Fenster tsui://default).
 // Strg+Alt+H  Ansicht erfassen (mit Scroll-Positionen, Schaltern und Feldwerten)
 // Strg+Alt+J  nächsten Datenblock kopieren (nur Ansichten, die noch nicht übertragen wurden, Blöcke bis 2 MB)
