@@ -1371,10 +1371,12 @@ const R={idx:null,css:null,icons:null,host:null,root:null,cur:null,base:null,rul
 function rScope(css){
   const sel=s=>s.replace(/:root/g,':host').replace(/(?<![\w.#\-\[:"'=])html(?![\w\-])/g,'.tsr-html').replace(/(?<![\w.#\-\[:"'=])body(?![\w\-])/g,'.tsr-body').replace(/\.tsr-html:host/g,':host').replace(/\.tsr-html\s+::/g,'::');
   const dec=s=>s.replace(/(\d*\.?\d+)vh\b/g,'calc(var(--tsr-vh,1vh)*$1)').replace(/(\d*\.?\d+)vw\b/g,'calc(var(--tsr-vw,1vw)*$1)');
-  css=String(css||'').replace(/\/\*[\s\S]*?\*\//g,'');
+  /* keep url(...) contents (e.g. base64 images) untouched by the unit and selector rewrites */
+  const urls=[];css=String(css||'').replace(/url\(\s*("[^"]*"|'[^']*'|[^)]*)\s*\)/g,m=>{urls.push(m);return `\u0000U${urls.length-1}\u0000`});
+  css=css.replace(/\/\*[\s\S]*?\*\//g,'');
   let out='';const re=/([^{}]*)([{}])/g;let m,last=0;
   while((m=re.exec(css))){const pre=m[1];if(m[2]==='{'){const p=pre.trim();out+=(p.startsWith('@')?p:sel(p))+'{'}else out+=dec(pre)+'}';last=re.lastIndex}
-  return out+css.slice(last);
+  return (out+css.slice(last)).replace(/\u0000U(\d+)\u0000/g,(_,i)=>urls[+i]);
 }
 const R_INSP=`.tsr-chg{outline:2px dashed #ff4f00!important;outline-offset:-1px!important}.tsr-flash{animation:tsrFlash .45s ease-in-out 4!important;outline:2px solid #ff4f00!important;outline-offset:-1px!important}@keyframes tsrFlash{0%,100%{outline-color:#ff4f00;box-shadow:0 0 0 3px rgba(255,79,0,.45)}50%{outline-color:transparent;box-shadow:0 0 0 0 transparent}}
 .tsr-hov{outline:2px solid rgba(255,79,0,.9)!important;outline-offset:-2px!important}
