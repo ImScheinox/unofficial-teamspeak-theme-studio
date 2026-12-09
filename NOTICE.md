@@ -10,7 +10,7 @@ All names, messages and content in the replicated views are placeholders.
 
 The Unofficial TeamSpeak Theme Studio is a community project and not an official product of TeamSpeak Systems GmbH.
 
-Fonts in `fonts/` (if present): Noto Sans and Geist, SIL Open Font License 1.1.
+Fonts in `fonts/`: Noto Sans, Geist and Geist Mono, SIL Open Font License 1.1 (license texts in `fonts/OFL-*.txt`).
 
 **Deutsch**
 
@@ -22,4 +22,4 @@ Alle Namen, Nachrichten und Inhalte in den nachgebildeten Ansichten sind Platzha
 
 Das Inoffizielles TeamSpeak Theme-Studio ist ein Community-Projekt und kein offizielles Produkt der TeamSpeak Systems GmbH.
 
-Schriften in `fonts/` (falls vorhanden): Noto Sans und Geist, SIL Open Font License 1.1.
+Schriften in `fonts/`: Noto Sans, Geist und Geist Mono, SIL Open Font License 1.1 (Lizenztexte in `fonts/OFL-*.txt`).

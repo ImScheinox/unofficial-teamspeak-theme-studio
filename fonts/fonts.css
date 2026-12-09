@@ -1,6 +1,7 @@
 /* Fonts are hosted locally instead of via Google Fonts (no third-party connection when the page loads).
-   Put these files in this folder: NotoSans.ttf, Geist.ttf, GeistMono.ttf (variable fonts from fonts.google.com, license: SIL OFL 1.1).
-   If they are missing, the page uses installed fonts or the system font. */
-@font-face{font-family:"Noto Sans";src:local("Noto Sans"),url("NotoSans.ttf") format("truetype");font-weight:100 900;font-stretch:62.5% 100%;font-display:swap}
-@font-face{font-family:"Geist";src:local("Geist"),url("Geist.ttf") format("truetype");font-weight:100 900;font-display:swap}
-@font-face{font-family:"Geist Mono";src:local("Geist Mono"),url("GeistMono.ttf") format("truetype");font-weight:100 900;font-display:swap}
+   Noto Sans (client replica) and Geist / Geist Mono (studio), variable fonts, license: SIL OFL 1.1 (see OFL-*.txt).
+   Noto Sans is subset to Latin, Greek and Cyrillic and fixed to normal width to keep the download small. */
+@font-face{font-family:"Noto Sans";src:url("NotoSans.woff") format("woff");font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Noto Sans";src:url("NotoSans-Italic.woff") format("woff");font-weight:100 900;font-style:italic;font-display:swap}
+@font-face{font-family:"Geist";src:url("Geist.woff") format("woff");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Geist Mono";src:url("GeistMono.woff") format("woff");font-weight:100 900;font-display:swap}
