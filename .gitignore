@@ -1,11 +1,11 @@
-# Arbeitsordner der Aufnahme: enthält Rohdaten und die Zuordnung Original -> Ersatz. NIE hochladen.
+# Capture working folder: contains raw data and the original -> placeholder map. NEVER commit it.
 work/
 *.capture.json
 ts-capture*.json
 capture*.json
 map.json
 TSCAP3*.txt
-# Python / Systemdateien
+# Python / system files
 __pycache__/
 *.pyc
 .DS_Store

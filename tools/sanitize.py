@@ -1,6 +1,7 @@
-"""Anonymisiert eine Aufnahme: Namen, Nachrichten, Links und Adressen werden durch Platzhalter ersetzt.
-Aufruf: python3 tools/sanitize.py <aufnahme.json> <TeamSpeak>/html/client_ui [--out work]
-Schreibt <out>/capture.san.json und <out>/map.json (Zuordnung Original -> Ersatz, NIE veröffentlichen)."""
+"""Sanitizes a capture: names, messages, links and addresses are replaced with placeholders.
+Usage: python3 tools/sanitize.py <capture.json> <TeamSpeak>/html/client_ui [--out work]
+Writes <out>/capture.san.json and <out>/map.json (original -> placeholder map, NEVER publish it).
+Text that is part of the client's German interface (locales/de.json and the ALLOW list below) is kept."""
 import json,re,html,hashlib,collections,sys,os,argparse
 ap=argparse.ArgumentParser();ap.add_argument('capture');ap.add_argument('client_ui');ap.add_argument('--out',default='work')
 A=ap.parse_args();os.makedirs(A.out,exist_ok=True)

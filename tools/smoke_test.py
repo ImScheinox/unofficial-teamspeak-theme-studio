@@ -1,6 +1,6 @@
-"""Schnelltest: lädt die Seite auf Deutsch und Englisch, öffnet alle Ansichten, exportiert ein Theme
-und meldet JavaScript-Fehler. Gibt es work/map.json, wird zusätzlich geprüft, dass keine Original-Namen auftauchen.
-Aufruf: python3 tools/smoke_test.py"""
+"""Smoke test: loads the page in German and English, opens every view, exports a theme
+and reports JavaScript errors. If work/map.json exists, it also checks that no original names show up.
+Usage: python3 tools/smoke_test.py"""
 import asyncio,os,sys,json,re,zipfile,io
 sys.path.insert(0,os.path.dirname(__file__))
 from _server import serve,launch_args,ROOT
@@ -26,7 +26,7 @@ async def main():
             async with pg.expect_download() as dl:await pg.click('#toExport')
             z=zipfile.ZipFile(io.BytesIO(open(await (await dl.value).path(),'rb').read()))
             ok=any(x.endswith('package.json') for x in z.namelist()) and any(x.endswith('.css') for x in z.namelist())
-            print(f'{lang}: {n} Ansichten, Export {"ok" if ok else "FEHLT"}, JS-Fehler: {len(errs)}'+(f', mögliche Original-Namen: {sorted(leaks)}' if leaks else ''))
+            print(f'{lang}: {n} views, export {"ok" if ok else "MISSING"}, JS errors: {len(errs)}'+(f', possible original names: {sorted(leaks)}' if leaks else ''))
             bad+=len(errs)+(not ok);await ctx.close()
         await b.close()
     sys.exit(1 if bad else 0)

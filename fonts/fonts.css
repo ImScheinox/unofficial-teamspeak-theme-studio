@@ -1,6 +1,6 @@
-/* Schriften lokal einbinden statt über Google Fonts (keine Verbindung zu Dritten beim Seitenaufruf).
-   Dateien in diesen Ordner legen: NotoSans.ttf, Geist.ttf, GeistMono.ttf (variable Schriften von fonts.google.com, Lizenz: SIL OFL 1.1).
-   Fehlen sie, nutzt die Seite installierte Schriften oder die Systemschrift. */
+/* Fonts are hosted locally instead of via Google Fonts (no third-party connection when the page loads).
+   Put these files in this folder: NotoSans.ttf, Geist.ttf, GeistMono.ttf (variable fonts from fonts.google.com, license: SIL OFL 1.1).
+   If they are missing, the page uses installed fonts or the system font. */
 @font-face{font-family:"Noto Sans";src:local("Noto Sans"),url("NotoSans.ttf") format("truetype");font-weight:100 900;font-stretch:62.5% 100%;font-display:swap}
 @font-face{font-family:"Geist";src:local("Geist"),url("Geist.ttf") format("truetype");font-weight:100 900;font-display:swap}
 @font-face{font-family:"Geist Mono";src:local("Geist Mono"),url("GeistMono.ttf") format("truetype");font-weight:100 900;font-display:swap}

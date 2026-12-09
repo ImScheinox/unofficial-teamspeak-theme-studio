@@ -1,12 +1,12 @@
-// Unofficial TeamSpeak Theme Studio – capture of the client interface (Erfassung der Client-Oberfläche)
-// In die DevTools-Konsole des TeamSpeak-Clients einfügen (Fenster tsui://default).
-// Strg+Alt+H  Ansicht erfassen (mit Scroll-Positionen, Schaltern und Feldwerten)
-// Strg+Alt+J  nächsten Datenblock kopieren (nur Ansichten, die noch nicht übertragen wurden, Blöcke bis 2 MB)
-// Strg+Alt+A  beim nächsten Kopieren wieder alle Ansichten senden
-// Strg+Alt+K  Blockzähler zurücksetzen
-// Strg+Alt+D  alle erfassten Ansichten als Datei ts-capture.json speichern
-// Strg+Alt+L  erfasste Ansichten löschen (Icons bleiben erhalten)
-// Danach: python3 tools/merge_capture.py (siehe README)
+// Unofficial TeamSpeak Theme Studio – capture of the client interface
+// Paste into the DevTools console of the TeamSpeak client (window tsui://default).
+// Ctrl+Alt+H  capture the current view (with scroll positions, toggles and field values)
+// Ctrl+Alt+J  copy the next data block (only views not sent yet, blocks up to 2 MB)
+// Ctrl+Alt+A  send all views again on the next copy
+// Ctrl+Alt+K  reset the block counter
+// Ctrl+Alt+D  save all captured views as the file ts-capture.json
+// Ctrl+Alt+L  delete captured views (icons are kept)
+// Then: python3 tools/merge_capture.py (see README)
 (() => {
   const C = (window.__tsHtml = window.__tsHtml || { views: [], svgs: [], styles: null });
   C.sent = C.sent || 0;
@@ -61,11 +61,11 @@
   }
   function copyChunk() {
     if (!pack) { pack = build(); chunk = 0; }
-    if (pack.upto === C.sent) { note('Keine neuen Ansichten. Strg+Alt+A sendet alle.'); return; }
+    if (pack.upto === C.sent) { note('No new views. Ctrl+Alt+A sends all.'); return; }
     const part = `TSCAP3 ${chunk + 1}/${pack.total}\n` + pack.json.slice(chunk * SIZE, (chunk + 1) * SIZE);
     navigator.clipboard.writeText(part).then(() => {
       chunk++;
-      if (chunk >= pack.total) { C.sent = pack.upto; note(`Letzter Teil ${chunk}/${pack.total} kopiert · alles übertragen`); pack = null; chunk = 0; }
+      if (chunk >= pack.total) { C.sent = pack.upto; note(`Last part ${chunk}/${pack.total} copied · everything sent`); pack = null; chunk = 0; }
       else note(`Teil ${chunk}/${pack.total} kopiert`);
     }).catch(() => note('Zwischenablage fehlgeschlagen'));
   }
@@ -74,7 +74,7 @@
     const blob = new Blob([JSON.stringify({ start: 0, views: C.views, svgs: C.svgs, styles: C.styles })], { type: 'application/json' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'ts-capture.json';
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-    note(`${C.views.length} Ansichten als Datei gespeichert`);
+    note(`${C.views.length} views saved as a file`);
   }
   if (window.__tsCapKey) window.removeEventListener('keydown', window.__tsCapKey, true);
   window.__tsCapKey = e => {
@@ -83,11 +83,11 @@
     const stop = () => { e.preventDefault(); e.stopPropagation(); };
     if (k === 'h') { stop(); setTimeout(capture, 60); }
     else if (k === 'j') { stop(); copyChunk(); }
-    else if (k === 'a') { stop(); C.sent = 0; pack = null; note('Nächstes Kopieren sendet alle Ansichten'); }
-    else if (k === 'k') { stop(); chunk = 0; pack = null; note('Zähler zurückgesetzt'); }
+    else if (k === 'a') { stop(); C.sent = 0; pack = null; note('Next copy sends all views'); }
+    else if (k === 'k') { stop(); chunk = 0; pack = null; note('Counter reset'); }
     else if (k === 'd') { stop(); download(); }
-    else if (k === 'l') { stop(); C.views = []; C.sent = 0; pack = null; note('Ansichten gelöscht'); }
+    else if (k === 'l') { stop(); C.views = []; C.sent = 0; pack = null; note('Views deleted'); }
   };
   window.addEventListener('keydown', window.__tsCapKey, true);
-  console.log('%c[ts-cap v3] bereit: H erfassen · D als Datei speichern · J in Zwischenablage · A alle senden · K Zähler · L löschen (jeweils Strg+Alt)', 'color:#ffb020;font-weight:bold');
+  console.log('%c[ts-cap v3] ready: H capture · D save as file · J copy to clipboard · A send all · K counter · L delete (each with Ctrl+Alt)', 'color:#ffb020;font-weight:bold');
 })();

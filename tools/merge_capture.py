@@ -1,9 +1,9 @@
-"""Fügt Aufnahmen aus dem Erfassungs-Skript zu einer Sammlung zusammen.
-Eingaben: ts-capture.json (Strg+Alt+D) oder Textdateien mit den Zwischenablage-Blöcken "TSCAP3 i/n" (Strg+Alt+J).
-Aufruf:
-  python3 tools/merge_capture.py work/capture.json ts-capture.json            neue Sammlung anlegen
-  python3 tools/merge_capture.py work/capture.json teil1.txt teil2.txt --add  an bestehende Sammlung anhängen
-Neue Ansichten bekommen fortlaufende Nummern; die Icons werden auf die Icon-Liste der Sammlung umgeschlüsselt."""
+"""Merges captures from the capture script into one collection.
+Inputs: ts-capture.json (Ctrl+Alt+D) or text files with the clipboard blocks "TSCAP3 i/n" (Ctrl+Alt+J).
+Usage:
+  python3 tools/merge_capture.py work/capture.json ts-capture.json            create a new collection
+  python3 tools/merge_capture.py work/capture.json part1.txt part2.txt --add  append to an existing collection
+New views get consecutive numbers; their icons are remapped onto the collection's icon list."""
 import json,re,os,sys,argparse
 ap=argparse.ArgumentParser();ap.add_argument('collection');ap.add_argument('inputs',nargs='+');ap.add_argument('--add',action='store_true')
 A=ap.parse_args()
@@ -12,12 +12,12 @@ for f in A.inputs:
     t=open(f,encoding='utf-8').read()
     m=re.match(r'TSCAP3 (\d+)/(\d+)\r?\n',t)
     if m:
-        if total and int(m.group(2))!=total:sys.exit('Die Textdateien gehören zu verschiedenen Übertragungen.')
+        if total and int(m.group(2))!=total:sys.exit('The text files belong to different transfers.')
         total=int(m.group(2));parts[int(m.group(1))]=t[m.end():]
     else:packs.append(json.loads(t))
 if total:
     miss=sorted(set(range(1,total+1))-set(parts))
-    if miss:sys.exit(f'Unvollständig: {total} Teile erwartet, es fehlen {miss}')
+    if miss:sys.exit(f'Incomplete: expected {total} parts, missing {miss}')
     packs.append(json.loads(''.join(parts[i] for i in range(1,total+1))))
 col=json.load(open(A.collection,encoding='utf-8')) if A.add and os.path.exists(A.collection) else {'views':[],'svgs':[],'styles':None}
 index={s:i for i,s in enumerate(col['svgs'])}
@@ -32,8 +32,8 @@ for pack in packs:
     n0=max([v['n'] for v in col['views']]+[0])
     for k,v in enumerate(pack['views']):
         v=dict(v);v['html']=remap(v['html']);v['n']=n0+k+1;col['views'].append(v)
-    print(f"{len(pack['views'])} Ansichten übernommen (ab Nr. {n0+1})")
+    print(f"{len(pack['views'])} views added (starting at no. {n0+1})")
 os.makedirs(os.path.dirname(os.path.abspath(A.collection)),exist_ok=True)
 json.dump(col,open(A.collection,'w'))
-print(f"Sammlung: {len(col['views'])} Ansichten, {len(col['svgs'])} Icons")
+print(f"Collection: {len(col['views'])} views, {len(col['svgs'])} icons")
 for v in col['views']:print(f"  {v['n']:>3}  {v.get('hash','')}")

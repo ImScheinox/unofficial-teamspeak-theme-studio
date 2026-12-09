@@ -1,6 +1,6 @@
-"""Erzeugt die Vorschaubilder der Galerie (client/th/ und client/th-en/).
-Braucht Playwright: pip install playwright && python -m playwright install chromium
-Aufruf: python3 tools/thumbs.py"""
+"""Creates the gallery thumbnails (client/th/ and client/th-en/).
+Needs Playwright: pip install playwright pillow && python -m playwright install chromium
+Usage: python3 tools/thumbs.py"""
 import asyncio,io,os,sys
 sys.path.insert(0,os.path.dirname(__file__))
 from _server import serve,launch_args,ROOT
@@ -18,6 +18,6 @@ async def run(lang,url):
             await pg.evaluate(f"__studio.rShow({i})");await pg.wait_for_timeout(600)
             im=Image.open(io.BytesIO(await pg.locator('.real-host').screenshot())).convert('RGB');im.thumbnail((480,270))
             im.save(os.path.join(out,f.replace('.html','.jpg')),quality=72,optimize=True)
-        await b.close();print(lang,len(idx),'Vorschaubilder')
+        await b.close();print(lang,len(idx),'thumbnails')
 url=serve()
 for lang in ('de','en'):asyncio.run(run(lang,url))

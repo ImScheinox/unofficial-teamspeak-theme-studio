@@ -11,12 +11,12 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230C1326'/%3E%3Ccircle cx='11' cy='12' r='5' fill='%231588FA'/%3E%3Ccircle cx='21' cy='12' r='5' fill='%23ff4f00'/%3E%3Ccircle cx='16' cy='21' r='5' fill='%2313F78D'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
-/* VOICE work: Werkzeug für Theme-Autoren, präzise und ruhig, damit der nachgebildete Client im Mittelpunkt steht
-   IDEA ein Messinstrument neben dem Client: links das Objekt, rechts der Inspektor mit Reglern
-   PICTURE die anklickbare Client-Nachbildung, groß und sofort benutzbar
-   COLOUR Werkzeugrahmen Aluminium #e9eaec / Nacht #141517, Zeiger-Orange #ff4f00 für Auswahl, damit er sich vom TeamSpeak-Blau abhebt
-   TYPE Geist für das Werkzeug, Noto Sans (Client-Schrift) in der Nachbildung, Geist Mono für Variablen
-   LAYOUT breit: Nachbildung links, Inspektor rechts als Spalte; schmal: Werkzeugleiste, Nachbildung (horizontal scrollbar), Inspektor darunter */
+/* VOICE work: a tool for theme authors, precise and calm, so the replicated client stays in focus
+   IDEA a measuring instrument next to the client: the object on the left, the inspector with controls on the right
+   PICTURE the clickable client replica, large and usable right away
+   COLOUR tool frame aluminium #e9eaec / night #141517, pointer orange #ff4f00 for selection so it stands out from TeamSpeak blue
+   TYPE Geist for the tool, Noto Sans (client font) in the replica, Geist Mono for variables
+   LAYOUT wide: replica left, inspector as a column on the right; narrow: toolbar, replica (scrolls horizontally), inspector below */
 :root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--panel:light-dark(#ffffff,#1d1f22);--ink:light-dark(#141517,#ecedee);--sub:light-dark(#5b5f66,#9a9fa8);--line:light-dark(#d3d5d9,#2c2f34);--ptr:#ff4f00;--ok:light-dark(#0a7a3d,#3ecf7a);--warn:light-dark(#b3261e,#ff8a80)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -119,7 +119,7 @@ button,input,select,textarea{font:inherit;color:inherit}
   <div class="stage-scroll">
 
 <style>
-/* ===== Nachbildung: nutzt ausschließlich die echten TeamSpeak-Variablen (Farben und im Expertenmodus auch Formen) ===== */
+/* ===== Simplified replica: uses only the real TeamSpeak variables (colors, and shapes in expert mode) ===== */
 #app{--r:var(--tsv-border-radius,4px);--rl:var(--tsv-border-radius-large,8px);--rx:var(--tsv-border-radius-xlarge,10px);--rp:var(--tsv-border-radius-pill,100px);--sw:var(--tsv-separation-border-width,1px);--ph:var(--tsv-padding-h,20px);--phs:var(--tsv-padding-h-small,10px);--phm:var(--tsv-padding-h-minimal,5px);--pv:var(--tsv-padding-v,8px);--pvs:var(--tsv-padding-v-small,4px);--pvm:var(--tsv-padding-v-minimal,2px);--pvl:var(--tsv-padding-v-large,16px)}
 #app{width:100%;min-width:1000px;height:720px;display:grid;grid-template-rows:var(--tsv-header-window-bar-height,40px) minmax(0,1fr);font-family:var(--tsv-font-family,"Noto Sans",system-ui,sans-serif);font-size:var(--tsv-font-size-content,14px);line-height:var(--tsv-line-height-content,18px);font-weight:var(--tsv-font-weight-normal,450);color:var(--tsv-font-color);background:var(--tsv-bg);position:relative;overflow:hidden;user-select:none}
 #app *{box-sizing:border-box}
@@ -525,11 +525,11 @@ const V=RAW.v.map(([n,g,k,d,l,u])=>({n,g,k,d,l,u})), BY=Object.fromEntries(V.map
 const COLOR=V.filter(v=>v.k==='c');
 const app=$('#app');
 
-/* Basis-Werte als CSS, damit var()-Verweise wie im Client kaskadieren */
+/* Base values as CSS so var() references cascade like in the client */
 const baseCss=['dark','light'].map(m=>`:is(#app,#appRef)[data-base=${m}]{${V.map(v=>{const x=m==='dark'?v.d:v.l;return x==null||x===''?'':`${v.n}:${x};`}).join('')}}`).join('\n');
 const st=document.createElement('style');st.textContent=baseCss;document.head.appendChild(st);
 
-/* Elemente der Nachbildung und ihre echten Variablen */
+/* Replica elements and their real variables */
 const EL={
  windowbar:['Fensterleiste','Oberste Leiste (.tsv-window-bar).',['--ts-new-header-bg','--tsv-font-color','--tsv-icon-base','--tsv-tint']],
  sidebar:['Seitenleiste','Verlauf von der Kopffarbe nach unten (.tsv-sidebar .tsv-body-background).',['--ts-new-header-bg','--tsv-side-bar-bg-gradient-bottom','--tsv-font-color','--tsv-font-subtitle-color']],
@@ -654,7 +654,7 @@ const OPTS=[
  {id:'scaleImages',g:'Chat',l:'Bilder im Chat in voller Höhe',d:'Bild-Anhänge werden nicht mehr auf eine feste Höhe beschnitten, sondern in ihrem Seitenverhältnis gezeigt.',css:()=>`.ts-chat-message-attachment-myts-file.isImage{height:unset!important}\n.ts-chat-message-attachment .ts-chat-message-attachment-inner .ts-chat-message-attachment-image{height:unset!important}`,m:()=>''},
  {id:'noImageBg',g:'Chat',l:'Bilder ohne Hintergrund',d:'Entfernt die unscharfe Hintergrundfläche hinter Bild-Anhängen; das Bild füllt den Rahmen vollständig.',css:()=>`.ts-chat-message-attachment-myts-file-background{display:none}\n.ts-chat-message-attachment .ts-chat-message-attachment-inner .ts-chat-message-attachment-image .display{width:100%;height:100%}`,m:()=>''},
 ];
-/* ===== Einfacher Modus: Grundfarben ===== */
+/* ===== Simple mode: base colors ===== */
 const ROLES=[
  {id:'bg',g:'Flächen',l:'Hintergrund',d:'Hauptfläche, Fenster, Server-Baum',v:'--tsv-bg --tsv-main-bg-gradient-start --tsv-main-bg-gradient-end --ts-chat-background-color --tsv-header-toolbar-bg'},
  {id:'shaded',g:'Flächen',l:'Flächen',d:'Karten, Eingabefelder, Markierungen, Leisten',v:'--tsv-shaded-bg --tsv-deviant-bg --tsv-dashboard-add-contact-bg --card-background --settings-highlight-bg --tsv-chat-widget-bg'},
@@ -743,7 +743,7 @@ $('#p-simple').addEventListener('click',e=>{
   const b=e.target.closest('[data-ra=reset]');if(b){const r=ROLES.find(x=>x.id===b.closest('.role').dataset.r);snapshot();r.vars.forEach(n=>delete S.ov[n]);applyAll();refreshSimple();refreshRows()}
 });
 function msg2(t){let n=$('#simpleMsg');if(!n){n=document.createElement('p');n.id='simpleMsg';n.className='note';$('#roles').before(n)}n.textContent=t;clearTimeout(msg2.t);msg2.t=setTimeout(()=>n.textContent='',4000)}
-/* ===== Sprache: Deutsch (Quelle) und Englisch (Übersetzung der angezeigten Texte) ===== */
+/* ===== Language: German (source) and English (translation of the displayed texts) ===== */
 const LANG=(()=>{try{const s=localStorage.getItem('ts-theme-studio-lang');if(s==='de'||s==='en')return s}catch(e){}return 'en'})();
 const I18N=JSON.parse(document.getElementById('i18n').textContent);
 const I18N_TOK=/„[^“]+“|--[\w-]+|#[0-9a-fA-F]{3,8}\b|\d+(?:[.,]\d+)*|\b(?:Dark|Light)\b/g;
@@ -754,7 +754,7 @@ function trCore(k){
   const toks=[];const n=k.replace(I18N_TOK,m=>{toks.push(m);return '§'});
   if(n!==k&&Object.prototype.hasOwnProperty.call(I18N,n)){let i=0;return I18N[n].replace(/§/g,()=>{const t=toks[i++]??'';if(t[0]==='„'){const inner=t.slice(1,-1);return '“'+(trCore(inner)??inner)+'”'}if(/^\d+,\d+$/.test(t))return t.replace(',','.');return t})}
   if(/^· /.test(k)){const r=trCore(k.slice(2));return r==null?null:'· '+r}
-  /* zusammengesetzte Texte: Teile einzeln übersetzen */
+  /* composite texts: translate the parts one by one */
   if(/ · |: |, /.test(k)){const parts=k.split(/( · |: |, )/);let ch=false;const out=parts.map(p=>{if(/^( · |: |, )$/.test(p)||!p)return p;const r=trCore(p);if(r!=null){ch=true;return r}return p});if(ch)return out.join('')}
   return null}
 function tr(s){if(LANG!=='en'||s==null)return s;s=String(s);const k=s.replace(/\s+/g,' ').trim();if(!k||!/[A-Za-zÄÖÜäöüß]/.test(k))return s;let r=i18nCache.get(k);if(r===undefined){r=trCore(k);i18nCache.set(k,r)}if(r==null)return s;const lead=s.match(/^\s*/)[0],trail=s.match(/\s*$/)[0];return lead+r+trail}
@@ -765,7 +765,7 @@ function trNode(n){if(n.nodeType===3){const p=n.parentElement;if(!p||p.closest(I
   if(n.tagName==='OPTGROUP'&&n.label){const t=tr(n.label);if(t!==n.label)n.label=t}
   for(const c of n.childNodes)trNode(c)}
 function i18nObserve(root){new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')trNode(m.target);else if(m.type==='attributes')trNode(m.target);else m.addedNodes.forEach(trNode)}}).observe(root,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['title','aria-label','placeholder']})}
-/* nachgebauter Client: liegt im Shadow DOM, braucht einen eigenen Beobachter */
+/* client replica: lives in a shadow DOM and needs its own observer */
 function i18nRoot(root,body){if(LANG!=='en'||!root)return;trNode(body);if(!root.__i18n){root.__i18n=1;i18nObserve(root)}}
 function startI18n(){
   document.documentElement.lang=LANG;
@@ -774,17 +774,17 @@ function startI18n(){
   if(LANG!=='en'){document.title='Inoffizielles TeamSpeak Theme-Studio';return}
   document.title='Unofficial TeamSpeak Theme Studio';trNode(document.body);
   i18nObserve(document.body);
-  /* Texte, die nicht im DOM landen */
+  /* texts that never reach the DOM */
   const _c=window.confirm;window.confirm=m=>_c(tr(m));const _p=window.prompt;window.prompt=(m,d)=>_p(tr(m),d);
 }
-/* ===== Starter-Modus: drei Farben, der Rest wird abgeleitet ===== */
+/* ===== Starter mode: three colors, everything else is derived ===== */
 const okOf=hex=>lch(toLab(hexRgb(hex)));
 function okHex([L,C,h]){L=Math.max(0,Math.min(1,L));let c=Math.max(0,C);for(let i=0;i<60&&!inGamut(unlch([L,c,h]));i++)c*=.9;if(!inGamut(unlch([L,c,h])))c=0;return rgbStr(fromLab(unlch([L,c,h])),1)}
 const lumHex=h=>relLum(hexRgb(h));
 const crHex=(a,b)=>{const x=lumHex(a),y=lumHex(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
 const mixHex=(a,b,t)=>{const A=toLab(hexRgb(a)),B=toLab(hexRgb(b));return rgbStr(fromLab(A.map((v,i)=>v+(B[i]-v)*t)),1)};
 const hueDist=(a,b)=>{let d=Math.abs(a-b)%(2*Math.PI);return (d>Math.PI?2*Math.PI-d:d)*180/Math.PI};
-/* sucht die kleinste Helligkeitsänderung, mit der alle Kontrast-Bedingungen erfüllt sind; Farbton und Sättigung bleiben */
+/* finds the smallest lightness change that satisfies all contrast conditions; hue and chroma stay */
 function fitL(hex,refs){if(refs.every(([r,m])=>crHex(hex,r)>=m))return {hex,moved:false};const o=okOf(hex);let best=null,bd=9;
   for(let L=0;L<=1.0001;L+=.0025){const c=okHex([L,o[1],o[2]]);if(refs.every(([r,m])=>crHex(c,r)>=m)){const d=Math.abs(L-o[0]);if(d<bd){bd=d;best=c}}}
   return best?{hex:best,moved:true}:null}
@@ -799,35 +799,35 @@ function deriveFromSeeds(bg,accent,font,forceBase){
   const ob=okOf(O.bg),bg0=bg;let sb=okOf(bg),tinted=sb[1]>.012;
   const SURF=['shaded','chrome','contrast','sep','ctx','remote','self'];
   const d={};SURF.forEach(id=>d[id]=okOf(O[id])[0]-ob[0]);
-  /* Leiter der Flächen: Abstände wie im Original; bei sehr dunklem Hintergrund gestaucht oder nach oben gespiegelt */
+  /* surface ladder: same steps as the original; compressed or mirrored upwards for very dark backgrounds */
   const ladder=['shaded','chrome','contrast','sep','ctx'];const minD=Math.min(...ladder.map(k=>d[k]));let k=1,flip=false;
   if(sb[0]+minD<.05){k=(sb[0]-.05)/-minD;if(k<.5){flip=true;notes.push('Der Hintergrund ist sehr dunkel. Leisten und Flächen werden deshalb etwas heller statt dunkler abgestuft.')}}
   if(sb[0]+Math.max(...ladder.map(x=>d[x]))>.995&&!flip)k=Math.min(k,1);
   const surf=id=>{const o=okOf(O[id]);let dl=d[id]*(flip?-.8:k);let L=sb[0]+dl;
     const C=Math.min(.06,ob[1]>.012?sb[1]*o[1]/ob[1]:sb[1]);const h=tinted?sb[2]+(ob[1]>.012&&o[1]>.012?o[2]-ob[2]:0):o[2];return okHex([L,tinted?C:Math.min(C,sb[1]),h])};
   let c,ctxFlat,fr;
-  /* Liegt der Hintergrund so mittig, dass keine Schrift auf allen Flächen lesbar ist, wird er schrittweise zur Grundart hin verschoben */
+  /* if the background is so mid-toned that no text color is readable on all surfaces, it is shifted step by step towards the base */
   for(let step=0;step<40;step++){c={bg};ladder.forEach(id=>c[id]=surf(id));ctxFlat=(()=>{const f=hexRgb(c.ctx),g=hexRgb(bg),a=O.ctx_a;return rgbStr(f.map((v,i)=>Math.round(v*a+g[i]*(1-a))),1)})();
     fr=fitL(font,[[bg,4.5],[c.shaded,4.5],[c.chrome,4.5],[ctxFlat,4.5]]);if(fr)break;
     bg=okHex([sb[0]+(base==='dark'?-.02:.02),sb[1],sb[2]]);sb=okOf(bg)}
   if(bg!==bg0)notes.push(`Hintergrund ${base==='dark'?'abgedunkelt':'aufgehellt'} (${bg0} → ${bg}), weil sonst keine Schriftfarbe auf allen Flächen lesbar wäre.`);
-  /* passt die gefundene Schrift nicht zur Grundart (helle Schrift auf Light), mit der anderen Grundart neu ableiten */
+  /* if the fitted text color does not match the base (light text on Light), derive again with the other base */
   if(!forceBase&&fr&&(base==='light')===(okOf(fr.hex)[0]>okOf(bg)[0]))return deriveFromSeeds(bg0,accent,font,base==='light'?'dark':'light');
   if(!fr){c.font=okOf(bg)[0]<.5?'#FFFFFF':'#111111';notes.push('Die Schrift wurde für die Lesbarkeit durch '+c.font+' ersetzt.')}else{c.font=fr.hex;if(fr.moved)notes.push(`Schrift ${okOf(font)[0]>okOf(c.font)[0]?'abgedunkelt':'aufgehellt'} (${font} → ${c.font}), damit sie auf allen Flächen lesbar bleibt.`)}
-  /* Nebentext: gleiche Mischung zwischen Schrift und Hintergrund wie im Original */
+  /* secondary text: same mix between text and background as in the original */
   const of=okOf(O.font)[0],os=okOf(O.sub)[0];const t=Math.max(.2,Math.min(.75,(of-os)/((of-ob[0])||1)));
   let sub=mixHex(c.font,bg,t);const sr=fitL(sub,[[bg,3],[c.shaded,3]]);c.sub=sr?sr.hex:mixHex(c.font,bg,.3);
-  /* Akzent */
+  /* accent */
   const ar=fitL(accent,[[bg,3]]);c.accent=ar?ar.hex:accent;
   if(ar&&ar.moved)notes.push(`Akzent ${okOf(c.accent)[0]>okOf(accent)[0]?'aufgehellt':'abgedunkelt'} (${accent} → ${c.accent}), damit Links und Markierungen auf dem Hintergrund sichtbar sind.`);
-  { /* Buttons: der Verlauf wird aus dem Akzent abgeleitet, die Beschriftung nutzt die Schriftfarbe */
+  { /* buttons: the gradient is derived from the accent, the label uses the text color */
     const keep=S.base;S.base=base;const tdef=parseRgb(baseResolved('--tsv-tint')),bdef=baseResolved('--tsv-button-filled-bg');S.base=keep;
     const stops=(String(bdef).match(/rgba?\([^)]*\)/g)||[]).map(m=>{const v=shift(c.accent,tdef,m);const q=v&&(v[0]==='#'?{c:hexRgb(v)}:parseRgb(v));return q?rgbStr(q.c,1):null}).filter(Boolean);
     if(stops.length&&Math.min(...stops.map(s=>crHex(c.font,s)))<3)hints.push('Auf Buttons ist die Schrift wenig kontrastreich zum Akzent. Ein dunklerer oder kräftigerer Akzent macht Button-Texte besser lesbar.')}
-  /* Sprechblasen: eigene mit Akzent getönt, fremde eine Stufe abgesetzt */
+  /* message bubbles: own ones tinted with the accent, others one step apart */
   const selfBase=surf('self');c.self=(fitL(mixHex(selfBase,c.accent,.22),[[c.font,4.5]])||{hex:selfBase}).hex;
   const rm=fitL(surf('remote'),[[c.font,4.5],[c.accent,3]]);c.remote=(rm||fitL(surf('remote'),[[c.font,4.5]])||{hex:surf('remote')}).hex;if(!rm)hints.push('Links in fremden Nachrichten heben sich kaum ab. Ein hellerer oder dunklerer Akzent hilft.');
-  /* Status: Farbton bleibt, nur die Helligkeit wird angepasst */
+  /* status: hue stays, only lightness is adjusted */
   const ah=okOf(c.accent),near=[];
   [['online','Online'],['away','Abwesend'],['error','Fehler']].forEach(([id,l])=>{const r=fitL(O[id],[[bg,3]]);c[id]=r?r.hex:O[id];const so=okOf(O[id]);if(ah[1]>.05&&hueDist(ah[2],so[2])<20&&so[1]>.05)near.push(l)});
   if(near.length)hints.push(`Der Akzent ähnelt der Statusfarbe „${near.join('“, „')}“. Präsenz-Punkte und Buttons sind dann schwerer zu unterscheiden.`);
@@ -878,7 +878,7 @@ function flashRoles(k){
 }
 const QUICK=[['--tsv-bg','Hintergrund'],['--tsv-shaded-bg','Flächen'],['--tsv-contrast-bg','Kontrast'],['--ts-new-header-bg','Kopfleiste'],['--tsv-tint','Akzent'],['--tsv-font-color','Schrift'],['--tsv-font-subtitle-color','Nebentext'],['--tsv-separation-border-color','Trennlinien']];
 
-/* ===== Zustand ===== */
+/* ===== State ===== */
 const KEY='ts-theme-studio-v1';
 let S={base:'dark',ov:{},extra:{},imp:{},opts:{},rules:'',expert:false,meta:null};
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.ov)S=Object.assign(S,s)}catch(e){}
@@ -889,7 +889,7 @@ const stateJ=()=>JSON.stringify({base:S.base,byBase:S.byBase||{},ov:S.ov,extra:S
 function snapshot(){hist.push(stateJ());if(hist.length>200)hist.shift();fut=[]}
 function restore(j){const o=JSON.parse(j);if(o.base)S.base=o.base;S.byBase=o.byBase||{};S.font=o.font||null;S.seeds=o.seeds||null;S.starterNotes=o.stn||null;S.starterHints=o.sth||null;S.ov=o.ov;S.extra=o.extra;S.imp=o.imp||{};S.opts=o.opts||{};S.rules=o.rules||'';S.areas=o.areas||{};S.imgs=o.imgs||{};rerenderAreas();applyAll();renderAll();if($('#p-x').classList.contains('on'))renderX();if($('#p-simple').classList.contains('on')){renderSimple();if(S.level==='starter')renderStarter()}}
 
-/* ===== Werte ===== */
+/* ===== Values ===== */
 const optStyle=document.createElement('style');document.head.appendChild(optStyle);
 const isOn=o=>S.opts[o.id]!=null&&S.opts[o.id]!==false&&!(o.range&&+S.opts[o.id]===o.range[3]);
 const probe=document.createElement('div');probe.style.cssText='position:absolute;width:1px;height:1px;left:-9px;top:-9px;pointer-events:none';app.appendChild(probe);
@@ -919,7 +919,7 @@ function setVar(n,val,{commit=true}={}){
   applyAll();refreshRows();refreshX();refreshSimple();
 }
 
-/* ===== Variablenzeilen ===== */
+/* ===== Variable rows ===== */
 function rowHtml(n){
   const v=BY[n];if(!v)return '';
   const cur=current(n),res=resolved(n),ch=n in S.ov;
@@ -969,7 +969,7 @@ function onRowChange(e){
 function onRowClick(e){const b=e.target.closest('[data-act=reset]');if(b){setVar(b.closest('.vrow').dataset.n,null)}}
 ['#p-el','#p-all'].forEach(s=>{const p=$(s);p.addEventListener('input',onRowInput);p.addEventListener('change',onRowChange);p.addEventListener('click',onRowClick)});
 
-/* ===== Element-Tab ===== */
+/* ===== Element tab ===== */
 function renderEl(){
   const p=$('#p-el');
   if(selKey==='__real'){renderRealSel(p);return}
@@ -987,7 +987,7 @@ function renderEl(){
 $('#p-el').addEventListener('click',e=>{const q=e.target.closest('.qk');if(q){const r=$(`#p-el .vrow[data-n="${q.dataset.n}"]`);r?.scrollIntoView({block:'center',behavior:'smooth'});r?.querySelector('[data-act=text]')?.focus()}});
 function select(k){if(k!=='__real'&&typeof R!=='undefined'&&R.root){R.root.querySelectorAll('.tsr-sel').forEach(x=>x.classList.remove('tsr-sel'))}selKey=k;$$('#app .sel').forEach(x=>x.classList.remove('sel'));if(k)$$(`#app [data-el="${k}"]`).forEach(x=>x.classList.add('sel'));tab('el');renderEl()}
 
-/* ===== Expertenmodus: Form-Variablen ===== */
+/* ===== Expert mode: shape variables ===== */
 function spec(n){
   if(/font-family/.test(n))return{t:'font'};
   if(/font-weight/.test(n))return{t:'num',min:100,max:900,step:50,u:'',p:'fontWeight'};
@@ -1043,7 +1043,7 @@ function renderX(){
 ['#xq','#xchanged'].forEach(s=>$(s).addEventListener('input',renderX));
 $('#expert').addEventListener('input',e=>{S.expert=e.target.checked;fillMeta();applyAll();renderEl();tab(S.expert?(selKey?'el':'all'):'simple')});
 
-/* ===== Flächen & Bilder ===== */
+/* ===== Surfaces & images ===== */
 const AREAS=[
  {id:'main',l:'Hauptfläche & Chat',d:'Alle Inhaltsflächen (.tsv-body-background) außer der Seitenleiste.',sel:'.tsv-body-background:not(.tsv-sidebar .tsv-body-background)',mock:'#app .m-main',img:1,solidVar:'--tsv-bg',noGrad:1},
  {id:'chat',l:'Chat',d:'Nur der Chat-Bereich rechts (Channel-, Gruppen- und Direktchats).',sel:'.tsv-activity-detail > .tsv-body-background:has(.ts-chat-view)',img:1,imgOnly:1,noGrad:1},
@@ -1126,7 +1126,7 @@ function alertMsg(t){msg2?msg2(t):null}
 function rerenderAreas(){renderAreas($('#areasS'));renderAreas($('#areasX'))}
 ['#p-simple','#p-x'].forEach(s=>{const p=$(s);p.addEventListener('click',onAreaClick);p.addEventListener('input',e=>{if(e.target.closest('.area')&&e.target.dataset.af!=='file')onAreaInput(e)});p.addEventListener('change',e=>{if(e.target.closest('.area')){pickStart=null;if(e.target.dataset.af==='file')onAreaInput(e)}})});
 
-/* ===== Alle Farben ===== */
+/* ===== All colors ===== */
 $('#ag').innerHTML='<option value="">Alle Gruppen</option>'+RAW.g.filter(g=>COLOR.some(v=>v.g===g)).map(g=>`<option>${esc(g)}</option>`).join('');
 function renderAll(){
   if(!$('#p-all').classList.contains('on')){refreshRows();return}
@@ -1188,7 +1188,7 @@ $('#fIdNew').onclick=()=>{S.autoRand=randWord();const a=autoMeta();$('#fId').val
 $$('input[name=scope]').forEach(r=>r.addEventListener('input',renderExp));$('#impAll').addEventListener('input',renderExp);$('#embedImg').addEventListener('input',renderExp);
 fillMeta();
 
-/* Vorschaubild */
+/* Preview image */
 function paint(ctx,n,x,y,w,h,r=0,dir='v'){
   const c=resolved(n);let f=c;
   if(isGrad(c)){const st=stopsOf(c);if(st.length>=2){const g=dir==='h'?ctx.createLinearGradient(x,y,x+w,y):ctx.createLinearGradient(x,y,x,y+h);st.forEach((s,i)=>g.addColorStop(i/(st.length-1),s));f=g}else f=st[0]||'#888'}
@@ -1238,7 +1238,7 @@ function drawPreview(){
   ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(0,0,1,1);
 }
 
-/* ZIP (ohne Kompression) */
+/* ZIP (stored, no compression) */
 const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
 const crc32=b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0};
 function zip(files){
@@ -1271,7 +1271,7 @@ const copy=(t,label)=>{navigator.clipboard?.writeText(t).then(()=>msg(label+' ko
 $('#cpCss').onclick=()=>copy(buildCss(),'theme.css');
 $('#cpPkg').onclick=()=>copy(buildPkg(),'package.json');
 
-/* ===== Import & Prüfung ===== */
+/* ===== Import & checks ===== */
 let LINT=null;fetch('lint.json').then(r=>r.json()).then(j=>{LINT={used:new Set(j.used),cls:new Set(j.cls),dv:new Set(j.dv)};if($('#p-exp').classList.contains('on'))renderExp()}).catch(()=>{});
 const HINT={'--ts-chat-system-message-color':'--ts-chat-system-message-text-color','--tsv-button-filled-hover-bg':'--tsv-button-hover-bg','--tsv-contrast':'--tsv-contrast-bg','--default-tsv-tint':'--tsv-tint','--tsv-chat-link-color':null};
 const SHORTHAND={'--tsv-separation-border':1,'--tsv-separation-border-strong':1,'--tsv-separation-border-thick':1,'--tsv-context-menu-border':1};
@@ -1338,7 +1338,7 @@ $('#impGo').onclick=()=>{
   applyAll();renderAll();renderEl();$('#impDlg').close();
   tab('exp');msg(`${a} Client-Variablen, ${b} eigene Variablen und ${p.rules.length} Regeln übernommen.`);
 };
-/* ===== Navigation, Auswahl, Tastatur ===== */
+/* ===== Navigation, selection, keyboard ===== */
 function tab(t){$$('.itabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));$$('.ipane').forEach(p=>p.classList.toggle('on',p.id==='p-'+t));if(t==='simple')renderSimple();if(t==='all')renderAll();if(t==='x')renderX();if(t==='exp')renderExp()}
 $$('.itabs button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
 $('#toExport').onclick=()=>{fillMeta();tab('exp');if(!S.expert)setTimeout(()=>$('#dlZip').click(),60)};
@@ -1362,7 +1362,7 @@ $('#undo').onclick=undo;$('#redo').onclick=redo;
 document.addEventListener('keydown',e=>{if(e.target.matches('input[type=text],input[type=search],textarea,input:not([type])'))return;if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!e.shiftKey){e.preventDefault();undo()}else if((e.ctrlKey||e.metaKey)&&(e.key.toLowerCase()==='y'||(e.shiftKey&&e.key.toLowerCase()==='z'))){e.preventDefault();redo()}});
 function renderAllViews(){renderEl();renderAll()}
 
-/* ===== Echter Client: originales Markup + originales CSS in einem Shadow-DOM ===== */
+/* ===== Real client: original markup + original CSS in a shadow DOM ===== */
 const R={idx:null,css:null,icons:null,host:null,root:null,cur:null,base:null,rules:null,zoom:'fit',sel:null,hov:null,cache:{}};
 function rScope(css){
   const sel=s=>s.replace(/:root/g,':host').replace(/(?<![\w.#\-\[:"'=])html(?![\w\-])/g,'.tsr-html').replace(/(?<![\w.#\-\[:"'=])body(?![\w\-])/g,'.tsr-body').replace(/\.tsr-html:host/g,':host').replace(/\.tsr-html\s+::/g,'::');
@@ -1436,7 +1436,7 @@ function rApply(){
   if(R.markOn){clearTimeout(R.mt);R.mt=setTimeout(markChanges,400)}
   if($('#rpop')&&!$('#rpop').hidden)refreshPopRows();
 }
-/* --- Inspektor: welche Variablen wirken auf das angeklickte Element? --- */
+/* --- Inspector: which variables affect the clicked element? --- */
 function rRules(){
   if(R.rules)return R.rules;const out=[];
   const walk=list=>{for(const r of list){if(r.cssRules&&!r.selectorText){if(!r.media||matchMedia(r.media.mediaText).matches)walk(r.cssRules);continue}if(r.selectorText&&r.style&&r.cssText.includes('var(--')){const s=r.selectorText.replace(/::?(before|after|placeholder|selection|-webkit-[\w-]+)/g,'').replace(/:(hover|focus|focus-visible|focus-within|active|visited)/g,'');const ss=s.split(',').map(x=>x.trim()).filter(Boolean).join(',');if(ss)out.push({r,s:ss,st:/:(hover|focus|active)/.test(r.selectorText)})}}};
@@ -1511,7 +1511,7 @@ $('#realPrev').onclick=()=>{if(!R.idx)return;const i=(R.cur-1+R.idx.length)%R.id
 $('#realNext').onclick=()=>{if(!R.idx)return;const i=(R.cur+1)%R.idx.length;$('#realView').value=i;rShow(i)};
 $('#realZoom').onchange=e=>{R.zoom=e.target.value;rFit()};
 rMode('real');
-/* ===== Platzhalter: Bilder, Avatare, Gruppen-Icons, Eingaben ===== */
+/* ===== Placeholders: images, avatars, group icons, inputs ===== */
 const hsh=s=>{let h=2166136261;s=String(s);for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
 const uri=s=>'url("data:image/svg+xml,'+encodeURIComponent(s)+'")';
 const PAL=[[210,70,55],[150,55,42],[28,85,55],[280,50,55],[350,65,55],[190,60,45],[45,85,50],[120,40,40],[0,0,45],[230,45,60],[320,55,50],[95,50,45]];
@@ -1541,7 +1541,7 @@ function rDecor(){
   B.querySelectorAll('input').forEach(i=>{if(i.type==='checkbox'||i.type==='radio'||i.value)return;const now=i.getAttribute('aria-valuenow');if(now!=null){i.value=now;return}if(i.readOnly&&!i.placeholder){i.value=tr('Beispielwert')}else if(!i.placeholder&&i.type!=='hidden'&&i.type!=='number'){i.placeholder=tr('Text eingeben …')}});
   B.querySelectorAll('textarea').forEach(t=>{if(!t.value&&!t.placeholder)t.placeholder='Text eingeben …'});
 }
-/* ===== Navigation im Client ===== */
+/* ===== Navigation inside the client ===== */
 R.mode='nav';R.hist=[];
 const VI=(g,l)=>R.idx.findIndex(v=>v.g===g&&v.l===l);
 function go(g,l){const i=VI(g,l);if(i<0||i===R.cur)return false;R.hist.push(R.cur);$('#realView').value=i;rShow(i);return true}
@@ -1602,7 +1602,7 @@ $('#clickInsp').onclick=()=>{R.mode='insp';$('#clickNav').setAttribute('aria-pre
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#realBox').hidden&&R.root&&!e.target.matches('input,textarea,select'))back()});
 
 
-/* ===== Komfort: Prüfen, Popover, Pipette, Vorher/Nachher, Markieren, Entwürfe, Kontrast, Schrift, Hilfe, Galerie ===== */
+/* ===== Comfort: checks, popover, eyedropper, before/after, highlighting, drafts, contrast, fonts, help, gallery ===== */
 function toast(t,ms=3200){const m=$('#navMsg');if(!m)return;m.textContent=t;clearTimeout(m.t);m.t=setTimeout(()=>m.textContent='',ms)}
 const SENT='#13ff77';
 const CPROPS=['backgroundColor','backgroundImage','color','borderTopColor','borderRightColor','borderBottomColor','borderLeftColor','fill','stroke','boxShadow','outlineColor','textDecorationColor'];
@@ -1618,7 +1618,7 @@ async function rDeepScan(list,skip,onProgress){const st=R.root.getElementById('r
   for(let i=0;i<all.length;i++){st.textContent=`:host,::before,::after{${all[i]}:${SENT}!important}`;if(rSnap(list)!==base)eff.push(all[i]);if(i%25===24){st.textContent='';onProgress&&onProgress(i+1,all.length);await new Promise(r=>setTimeout(r,0))}}
   st.textContent='';return eff}
 function ensureRv(){if(R.root&&!R.root.getElementById('rv')){const s=document.createElement('style');s.id='rv';R.root.appendChild(s)}}
-/* Hover festhalten */
+/* Hold hover state */
 R.hoverLock=false;
 function ensureHoverSheet(){if(!R.root||R.root.getElementById('rh'))return;const out=[];
   const walk=list=>{for(const r of list){if(r.cssRules&&!r.selectorText){walk(r.cssRules);continue}if(r.selectorText&&r.selectorText.includes(':hover'))out.push(r.cssText.replace(/:hover/g,'.tsr-hv'))}};
@@ -1626,7 +1626,7 @@ function ensureHoverSheet(){if(!R.root||R.root.getElementById('rh'))return;const
   const s=document.createElement('style');s.id='rh';s.textContent=out.join('\n');R.root.insertBefore(s,R.root.getElementById('rt'))}
 function applyHoverLock(){if(!R.root)return;R.root.querySelectorAll('.tsr-hv').forEach(x=>x.classList.remove('tsr-hv'));const old=R.root.getElementById('rh');if(old)old.remove();
   if(!R.hoverLock||!R.selEl)return;ensureHoverSheet();let a=R.selEl;while(a&&a!==R.body){a.classList.add('tsr-hv');a=a.parentElement}}
-/* Untersuchen: geprüfte Variablen */
+/* Inspect: verified variables */
 async function rInspect(t,x,y){
   ensureRv();R.selEl=t;applyHoverLock();
   const raw=rVarsFor(t,x,y);const colorC=raw.filter(v=>BY[v.n]?.k==='c');const other=raw.filter(v=>BY[v.n]&&BY[v.n].k!=='c');
@@ -1673,20 +1673,20 @@ function popClick(e){const b=e.target.closest('[data-pa]');if(!b)return;const a=
   if(a==='expert'){$('#expert').checked=true;$('#expert').dispatchEvent(new Event('input',{bubbles:true}));selKey='__real';tab('el');renderEl()}}
 document.addEventListener('change',e=>{if(e.target.closest('#rpop')&&e.target.dataset.pa==='text'){const row=e.target.closest('.pr');setVar(row.dataset.n,e.target.value.trim()||null);refreshPopRows()}});
 document.addEventListener('pointerdown',e=>{const p=$('#rpop');if(p&&!p.hidden&&!p.contains(e.target)&&!R.host?.contains(e.target)&&!e.target.closest('#rpanel,.insp,.ipane,header,.real-bar'))closePop()},true);
-/* Pipette */
+/* Eyedropper */
 function startPick(n){R.pick=n;R.host.style.cursor='copy';toast(`Pipette: Klick in den Client übernimmt die Farbe für ${n}. Alt+Klick nimmt die Textfarbe, Esc bricht ab.`,6000)}
 function colorAt(x,y,text){for(const e of R.root.elementsFromPoint(x,y)){if(!R.body.contains(e))continue;const c=getComputedStyle(e);if(text){if(c.color)return c.color}else{const bg=c.backgroundColor;const h=toHexA(bg);if(h&&h.a>0.05)return bg;const st=stopsOf(c.backgroundImage);if(st.length)return st[0]}}return null}
 function finishPick(e){const n=R.pick;R.pick=null;R.host.style.cursor='';const c=colorAt(e.clientX,e.clientY,e.altKey);if(!c){toast('An dieser Stelle wurde keine Farbe gefunden.');return}
   const h=toHexA(c);if(!h){toast('Farbe nicht lesbar.');return}const v=h.a<1?rgbaOf(h.hex,h.a):h.hex.toUpperCase();setVar(n,v);refreshPopRows();toast(`${n} = ${v}`)}
-/* Vorher/Nachher */
+/* Before/after */
 function setOriginal(on){if(!R.root)return;const rt=R.root.getElementById('rt');if(rt&&rt.sheet)rt.sheet.disabled=on;$('#beforeBtn')?.setAttribute('aria-pressed',on);R.host?.classList.toggle('show-orig',on)}
-/* Änderungen markieren */
+/* Highlight changes */
 R.markOn=false;
 function markChanges(){if(!R.root)return;R.root.querySelectorAll('.tsr-chg').forEach(x=>x.classList.remove('tsr-chg'));if(!R.markOn)return;
   const ch=new Set([...Object.keys(S.ov),...Object.keys(S.extra||{})]);let hit=0;if(!ch.size){toast('Noch keine Farben geändert.');return}
   for(const x of rRules()){const ds=decls(x);if(!ds.some(([p,v])=>[...v.matchAll(/var\((--[\w-]+)/g)].some(m=>ch.has(m[1]))))continue;try{R.body.querySelectorAll(x.s).forEach(el=>{el.classList.add('tsr-chg');hit++})}catch(e){}}
   toast(hit?`${hit} Elemente nutzen deine geänderten Farben.`:'Deine Änderungen wirken in dieser Ansicht nicht.')}
-/* Variable im Client aufblinken lassen */
+/* Flash a variable in the client */
 function flashVar(n){if(!R.root||!R.body)return 0;R.root.querySelectorAll('.tsr-flash').forEach(x=>x.classList.remove('tsr-flash'));
   const raw=k=>String((S.base==='dark'?BY[k]?.d:BY[k]?.l)||'');const set=new Set([n]);
   for(let i=0;i<6;i++){let grew=false;for(const k in BY){if(set.has(k))continue;if([...raw(k).matchAll(/var\((--[\w-]+)/g)].some(m=>set.has(m[1]))){set.add(k);grew=true}}if(!grew)break}
@@ -1703,7 +1703,7 @@ function baseNote(b,fresh){const other=b==='dark'?'Light':'Dark';const box=$('#b
   box.innerHTML=fresh?`${b==='dark'?'Dark':'Light'} hat eigene Werte, die ${other}-Werte bleiben gespeichert. <button class="btn sm" id="copyBase">Werte von ${other} übernehmen</button>`:`${b==='dark'?'Dark':'Light'}-Werte geladen, ${other} bleibt gespeichert.`;
   box.hidden=false;clearTimeout(box.t);box.t=setTimeout(()=>box.hidden=true,9000);
   $('#copyBase')?.addEventListener('click',()=>{const o=(S.byBase||{})[b==='dark'?'light':'dark'];if(!o)return;snapshot();S.ov={...o.ov};S.extra={...(o.extra||{})};S.imp={...(o.imp||{})};applyAll();renderAll();renderSimple();renderEl();box.hidden=true;toast('Werte übernommen.')})}
-/* Kontrast */
+/* Contrast */
 function relLum(c){const [r,g,b]=c.map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*r+.7152*g+.0722*b}
 function rgbaArr(s){const h=toHexA(s);if(h){const n=parseInt(h.hex.slice(1),16);return [n>>16&255,n>>8&255,n&255,h.a]}const st=stopsOf(s);if(st.length)return rgbaArr(st[0]);return null}
 function flat(fg,bg){const a=fg[3]??1;return [0,1,2].map(i=>fg[i]*a+bg[i]*(1-a))}
@@ -1715,7 +1715,7 @@ function fixContrast(f,b,min){snapshot();const cur=rgbaArr(resolved(f));if(!cur)
   for(let i=0;i<60;i++){lab=[Math.max(0,Math.min(1,lab[0]+(up?.012:-.012))),lab[1]*.97,lab[2]*.97];const rgb=fromLab(lab).map(v=>Math.max(0,Math.min(255,Math.round(v))));S.ov[f]='#'+rgb.map(v=>v.toString(16).padStart(2,'0')).join('').toUpperCase();applyAll();if(ratio(f,b)>=min)break}
   renderAll();renderSimple();toast(`${f} angepasst.`)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-fix]');if(b){const [f,bg,m]=b.dataset.fix.split('|');fixContrast(f,bg,+m)}});
-/* Schrift */
+/* Fonts */
 function fontScaleVars(){return V.filter(v=>/^--tsv-font-size/.test(v.n)).map(v=>v.n)}
 function basePx(n){const raw=String(baseRaw(n)||'').trim();const m=raw.match(/^(\d*\.?\d+)px$/);return m?+m[1]:null}
 function renderFont(){const box=$('#fontBox');if(!box)return;const f=S.font||{};const cur=S.ov['--tsv-font-family']||'';const known=FONTS.find(x=>x[0]===cur);
@@ -1728,7 +1728,7 @@ function renderFont(){const box=$('#fontBox');if(!box)return;const f=S.font||{};
   $('#fontScale').oninput=e=>{const sc=+e.target.value;if(pickStart!=='fontScale'){snapshot();pickStart='fontScale'}S.font={...(S.font||{}),scale:sc};
     fontScaleVars().forEach(n=>{const b=basePx(n);if(b==null)return;if(sc===100)delete S.ov[n];else S.ov[n]=(Math.round(b*sc)/100)+'px'});$('#fontScaleV').textContent=sc+' %';applyAll()};
   $('#fontScale').onchange=()=>{pickStart=null;renderAll()}}
-/* Entwürfe */
+/* Drafts */
 const DKEY='ts-theme-studio-drafts';
 function drafts(){try{return JSON.parse(localStorage.getItem(DKEY)||'[]')}catch(e){return []}}
 function saveDrafts(d){try{localStorage.setItem(DKEY,JSON.stringify(d));return true}catch(e){return false}}
@@ -1747,17 +1747,17 @@ function renderDrafts(){const list=drafts();const c=dlg(`<div class="dh"><h2>Ent
     if(a==='dup'){L.splice(i+1,0,{...L[i],name:L[i].name+' (Kopie)',ts:Date.now()});saveDrafts(L);renderDrafts()}
     if(a==='ren'){row.querySelector('div').innerHTML=`<input class="dren" value="${esc(L[i].name)}" aria-label="Neuer Name">`;const inp=row.querySelector('.dren');inp.focus();inp.select();const done=()=>{const v=inp.value.trim();if(v){L[i].name=v;saveDrafts(L)}renderDrafts()};inp.onkeydown=ev=>{if(ev.key==='Enter')done();if(ev.key==='Escape')renderDrafts()};inp.onblur=done}
     if(a==='del'){if(b.dataset.sure){L.splice(i,1);saveDrafts(L);renderDrafts()}else{b.dataset.sure=1;b.textContent='Wirklich löschen?';b.classList.add('danger')}}}}
-/* Hilfe & Einführung */
+/* Help & introduction */
 const IKEY='ts-theme-studio-intro';
 const INTRO=[['Das ist der echte Client','Die Vorschau zeigt die Oberfläche von TeamSpeak mit dem Original-CSS. Im Modus <b>Navigieren</b> öffnet ein Klick Ansichten, ein Rechtsklick Kontextmenüs und Esc geht zurück. Oben gibt es außerdem eine Galerie aller Ansichten.'],['Farben finden und ändern','Im Modus <b>Untersuchen</b> (oder mit Alt+Klick) zeigt ein Klick auf ein Element genau die Farben, die dort wirken. Du kannst sie direkt im kleinen Fenster ändern oder mit der Pipette übernehmen. Rechts stehen die Grundfarben, Vorlagen, Schrift und Bilder.'],['Speichern und exportieren','Unter <b>Entwürfe</b> sicherst du Zwischenstände. <b>Exportieren</b> erstellt ein fertiges Theme-Paket für den Client. Halte <b>B</b> gedrückt, um kurz das Original zu sehen.']];
 function showIntro(i=0){const [h,b]=INTRO[i];dlg(`<div class="dh"><h2>${h}</h2><button class="ib" data-i="close" aria-label="Schließen">×</button></div><p>${b}</p><div class="dots">${INTRO.map((_,k)=>`<i${k===i?' class="on"':''}></i>`).join('')}</div><div class="dbtns"><button class="btn" data-i="skip">${i<INTRO.length-1?'Überspringen':'Tastenkürzel'}</button><button class="btn primary" data-i="next">${i<INTRO.length-1?'Weiter':'Los geht’s'}</button></div>`,'intro').onclick=e=>{const a=e.target.closest('[data-i]')?.dataset.i;if(!a)return;try{localStorage.setItem(IKEY,'1')}catch(_){}
   if(a==='next'){if(i<INTRO.length-1)showIntro(i+1);else closeDlg()}if(a==='skip'){if(i<INTRO.length-1)closeDlg();else showHelp()}if(a==='close')closeDlg()}}
 const KEYS=[['← / →','Vorherige / nächste Ansicht'],['N','Navigieren'],['U','Untersuchen'],['Alt + Klick','Element untersuchen (in beiden Modi)'],['B gedrückt halten','Original ohne deine Änderungen zeigen'],['G','Galerie aller Ansichten'],['M','Änderungen im Client markieren'],['Esc','Zurück, Fenster schließen, Pipette abbrechen'],['Strg + Z / Strg + Y','Rückgängig / Wiederholen'],['Strg + K','Variable suchen (Expertenmodus)'],['Strg + S','Theme als ZIP exportieren'],['?','Diese Hilfe']];
 function showHelp(){dlg(`<div class="dh"><h2>Tastenkürzel</h2><button class="ib" data-h="close" aria-label="Schließen">×</button></div><table class="keys">${KEYS.map(([k,d])=>`<tr><td><kbd>${k}</kbd></td><td>${d}</td></tr>`).join('')}</table><div class="dbtns"><button class="btn" data-h="intro">Einführung ansehen</button><button class="btn primary" data-h="close">Schließen</button></div>`,'help').onclick=e=>{const a=e.target.closest('[data-h]')?.dataset.h;if(a==='close')closeDlg();if(a==='intro')showIntro(0)}}
-/* Galerie */
+/* Gallery */
 function showGallery(){if(!R.idx)return;const groups=[...new Set(R.idx.map(v=>v.g))];
   dlg(`<div class="dh"><h2>Alle Ansichten</h2><button class="ib" data-g="close" aria-label="Schließen">×</button></div><p class="note">Vorschaubilder zeigen das Original-Theme.</p>${groups.map(g=>`<p class="gh">${esc(g)}</p><div class="gal">${R.idx.map((v,i)=>v.g===g?`<button data-g="${i}"${i===R.cur?' class="cur"':''}><img loading="lazy" src="client/${LANG==="en"?"th-en":"th"}/${v.f.replace('.html','.jpg')}" alt=""><span>${esc(v.l)}</span></button>`:'').join('')}</div>`).join('')}`,'gallery').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;if(b.dataset.g==='close'){closeDlg();return}const i=+b.dataset.g;closeDlg();if(i!==R.cur){R.hist.push(R.cur);$('#realView').value=i;rShow(i)}}}
-/* Tastatur */
+/* Keyboard */
 document.addEventListener('keydown',e=>{const typing=e.target.matches('input,textarea,select,[contenteditable]');
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();tab('exp');setTimeout(()=>$('#dlZip')?.click(),50);return}
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();if(!S.expert){toast('Die Suche über alle Variablen gibt es im Expertenmodus.');return}tab('all');$('#aq')?.focus();return}
@@ -1771,7 +1771,7 @@ document.addEventListener('keydown',e=>{const typing=e.target.matches('input,tex
   else if(k==='?')showHelp();else if((k==='b'||k==='B')&&!e.repeat)setOriginal(true)},true);
 document.addEventListener('keyup',e=>{if(e.key==='b'||e.key==='B')setOriginal(false)});
 window.addEventListener('blur',()=>setOriginal(false));
-/* Leiste */
+/* Toolbar */
 (function(){const tools=$('#realTools');if(!tools)return;
   tools.insertAdjacentHTML('beforeend',`<button class="btn" id="galBtn" title="Alle Ansichten als Vorschaubilder (G)">Galerie</button><button class="btn" id="beforeBtn" aria-pressed="false" title="Gedrückt halten zeigt das Original ohne deine Änderungen (B)">Original</button><button class="btn" id="markBtn" aria-pressed="false" title="Elemente markieren, die deine geänderten Farben nutzen (M)">Änderungen markieren</button>`);
   $('.real-bar').insertAdjacentHTML('afterend','<p id="baseMsg" class="basemsg" hidden></p>');
@@ -1820,7 +1820,7 @@ table.keys{width:100%;border-collapse:collapse;margin:10px 0}table.keys td{paddi
 window.__studio={flashVar,deriveFromSeeds,applyStarter,setLvl,renderStarter,crHex,diceSeeds,rScope,BY,setVar,rInspect,rTest,ratio,CPAIRS,renderContrast,fixContrast,markChanges,setOriginal,showGallery,showHelp,showIntro,renderDrafts,drafts,switchBase,onBase,buildCssFor,hasOther,closePop,startPick,finishPick,renderFont,applyAll,get S(){return S},R,rRules,rVarsFor,buildCss,buildPkg,parseTheme,lintTheme,OPTS,AREAS,ROLES,PRESETS,undo,redo,stateJ,restore,applyRole,setArea,go,back,navTarget,rShow,select,resolved,current,KEY};
 
 applyAll();renderEl();renderSimple();
-/* Breite der rechten Seitenleiste */
+/* Width of the right sidebar */
 (()=>{const g=$('#inspGrip');if(!g)return;const KEYW='ts-theme-studio-inspw';const work=$('.work');
   const clamp=w=>Math.round(Math.max(320,Math.min(w,Math.min(900,innerWidth-480))));
   const set=(w,store)=>{w=clamp(w);work.style.setProperty('--inspW',w+'px');if(store)try{localStorage.setItem(KEYW,w)}catch(e){}};

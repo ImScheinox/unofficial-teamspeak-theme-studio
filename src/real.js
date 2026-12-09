@@ -1,4 +1,4 @@
-/* ===== Echter Client: originales Markup + originales CSS in einem Shadow-DOM ===== */
+/* ===== Real client: original markup + original CSS in a shadow DOM ===== */
 const R={idx:null,css:null,icons:null,host:null,root:null,cur:null,base:null,rules:null,zoom:'fit',sel:null,hov:null,cache:{}};
 function rScope(css){
   const sel=s=>s.replace(/:root/g,':host').replace(/(?<![\w.#\-\[:"'=])html(?![\w\-])/g,'.tsr-html').replace(/(?<![\w.#\-\[:"'=])body(?![\w\-])/g,'.tsr-body').replace(/\.tsr-html:host/g,':host').replace(/\.tsr-html\s+::/g,'::');
@@ -72,7 +72,7 @@ function rApply(){
   if(R.markOn){clearTimeout(R.mt);R.mt=setTimeout(markChanges,400)}
   if($('#rpop')&&!$('#rpop').hidden)refreshPopRows();
 }
-/* --- Inspektor: welche Variablen wirken auf das angeklickte Element? --- */
+/* --- Inspector: which variables affect the clicked element? --- */
 function rRules(){
   if(R.rules)return R.rules;const out=[];
   const walk=list=>{for(const r of list){if(r.cssRules&&!r.selectorText){if(!r.media||matchMedia(r.media.mediaText).matches)walk(r.cssRules);continue}if(r.selectorText&&r.style&&r.cssText.includes('var(--')){const s=r.selectorText.replace(/::?(before|after|placeholder|selection|-webkit-[\w-]+)/g,'').replace(/:(hover|focus|focus-visible|focus-within|active|visited)/g,'');const ss=s.split(',').map(x=>x.trim()).filter(Boolean).join(',');if(ss)out.push({r,s:ss,st:/:(hover|focus|active)/.test(r.selectorText)})}}};
@@ -147,7 +147,7 @@ $('#realPrev').onclick=()=>{if(!R.idx)return;const i=(R.cur-1+R.idx.length)%R.id
 $('#realNext').onclick=()=>{if(!R.idx)return;const i=(R.cur+1)%R.idx.length;$('#realView').value=i;rShow(i)};
 $('#realZoom').onchange=e=>{R.zoom=e.target.value;rFit()};
 rMode('real');
-/* ===== Platzhalter: Bilder, Avatare, Gruppen-Icons, Eingaben ===== */
+/* ===== Placeholders: images, avatars, group icons, inputs ===== */
 const hsh=s=>{let h=2166136261;s=String(s);for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
 const uri=s=>'url("data:image/svg+xml,'+encodeURIComponent(s)+'")';
 const PAL=[[210,70,55],[150,55,42],[28,85,55],[280,50,55],[350,65,55],[190,60,45],[45,85,50],[120,40,40],[0,0,45],[230,45,60],[320,55,50],[95,50,45]];
@@ -177,7 +177,7 @@ function rDecor(){
   B.querySelectorAll('input').forEach(i=>{if(i.type==='checkbox'||i.type==='radio'||i.value)return;const now=i.getAttribute('aria-valuenow');if(now!=null){i.value=now;return}if(i.readOnly&&!i.placeholder){i.value=tr('Beispielwert')}else if(!i.placeholder&&i.type!=='hidden'&&i.type!=='number'){i.placeholder=tr('Text eingeben …')}});
   B.querySelectorAll('textarea').forEach(t=>{if(!t.value&&!t.placeholder)t.placeholder='Text eingeben …'});
 }
-/* ===== Navigation im Client ===== */
+/* ===== Navigation inside the client ===== */
 R.mode='nav';R.hist=[];
 const VI=(g,l)=>R.idx.findIndex(v=>v.g===g&&v.l===l);
 function go(g,l){const i=VI(g,l);if(i<0||i===R.cur)return false;R.hist.push(R.cur);$('#realView').value=i;rShow(i);return true}
@@ -238,7 +238,7 @@ $('#clickInsp').onclick=()=>{R.mode='insp';$('#clickNav').setAttribute('aria-pre
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#realBox').hidden&&R.root&&!e.target.matches('input,textarea,select'))back()});
 
 
-/* ===== Komfort: Prüfen, Popover, Pipette, Vorher/Nachher, Markieren, Entwürfe, Kontrast, Schrift, Hilfe, Galerie ===== */
+/* ===== Comfort: checks, popover, eyedropper, before/after, highlighting, drafts, contrast, fonts, help, gallery ===== */
 function toast(t,ms=3200){const m=$('#navMsg');if(!m)return;m.textContent=t;clearTimeout(m.t);m.t=setTimeout(()=>m.textContent='',ms)}
 const SENT='#13ff77';
 const CPROPS=['backgroundColor','backgroundImage','color','borderTopColor','borderRightColor','borderBottomColor','borderLeftColor','fill','stroke','boxShadow','outlineColor','textDecorationColor'];
@@ -254,7 +254,7 @@ async function rDeepScan(list,skip,onProgress){const st=R.root.getElementById('r
   for(let i=0;i<all.length;i++){st.textContent=`:host,::before,::after{${all[i]}:${SENT}!important}`;if(rSnap(list)!==base)eff.push(all[i]);if(i%25===24){st.textContent='';onProgress&&onProgress(i+1,all.length);await new Promise(r=>setTimeout(r,0))}}
   st.textContent='';return eff}
 function ensureRv(){if(R.root&&!R.root.getElementById('rv')){const s=document.createElement('style');s.id='rv';R.root.appendChild(s)}}
-/* Hover festhalten */
+/* Hold hover state */
 R.hoverLock=false;
 function ensureHoverSheet(){if(!R.root||R.root.getElementById('rh'))return;const out=[];
   const walk=list=>{for(const r of list){if(r.cssRules&&!r.selectorText){walk(r.cssRules);continue}if(r.selectorText&&r.selectorText.includes(':hover'))out.push(r.cssText.replace(/:hover/g,'.tsr-hv'))}};
@@ -262,7 +262,7 @@ function ensureHoverSheet(){if(!R.root||R.root.getElementById('rh'))return;const
   const s=document.createElement('style');s.id='rh';s.textContent=out.join('\n');R.root.insertBefore(s,R.root.getElementById('rt'))}
 function applyHoverLock(){if(!R.root)return;R.root.querySelectorAll('.tsr-hv').forEach(x=>x.classList.remove('tsr-hv'));const old=R.root.getElementById('rh');if(old)old.remove();
   if(!R.hoverLock||!R.selEl)return;ensureHoverSheet();let a=R.selEl;while(a&&a!==R.body){a.classList.add('tsr-hv');a=a.parentElement}}
-/* Untersuchen: geprüfte Variablen */
+/* Inspect: verified variables */
 async function rInspect(t,x,y){
   ensureRv();R.selEl=t;applyHoverLock();
   const raw=rVarsFor(t,x,y);const colorC=raw.filter(v=>BY[v.n]?.k==='c');const other=raw.filter(v=>BY[v.n]&&BY[v.n].k!=='c');
@@ -309,20 +309,20 @@ function popClick(e){const b=e.target.closest('[data-pa]');if(!b)return;const a=
   if(a==='expert'){$('#expert').checked=true;$('#expert').dispatchEvent(new Event('input',{bubbles:true}));selKey='__real';tab('el');renderEl()}}
 document.addEventListener('change',e=>{if(e.target.closest('#rpop')&&e.target.dataset.pa==='text'){const row=e.target.closest('.pr');setVar(row.dataset.n,e.target.value.trim()||null);refreshPopRows()}});
 document.addEventListener('pointerdown',e=>{const p=$('#rpop');if(p&&!p.hidden&&!p.contains(e.target)&&!R.host?.contains(e.target)&&!e.target.closest('#rpanel,.insp,.ipane,header,.real-bar'))closePop()},true);
-/* Pipette */
+/* Eyedropper */
 function startPick(n){R.pick=n;R.host.style.cursor='copy';toast(`Pipette: Klick in den Client übernimmt die Farbe für ${n}. Alt+Klick nimmt die Textfarbe, Esc bricht ab.`,6000)}
 function colorAt(x,y,text){for(const e of R.root.elementsFromPoint(x,y)){if(!R.body.contains(e))continue;const c=getComputedStyle(e);if(text){if(c.color)return c.color}else{const bg=c.backgroundColor;const h=toHexA(bg);if(h&&h.a>0.05)return bg;const st=stopsOf(c.backgroundImage);if(st.length)return st[0]}}return null}
 function finishPick(e){const n=R.pick;R.pick=null;R.host.style.cursor='';const c=colorAt(e.clientX,e.clientY,e.altKey);if(!c){toast('An dieser Stelle wurde keine Farbe gefunden.');return}
   const h=toHexA(c);if(!h){toast('Farbe nicht lesbar.');return}const v=h.a<1?rgbaOf(h.hex,h.a):h.hex.toUpperCase();setVar(n,v);refreshPopRows();toast(`${n} = ${v}`)}
-/* Vorher/Nachher */
+/* Before/after */
 function setOriginal(on){if(!R.root)return;const rt=R.root.getElementById('rt');if(rt&&rt.sheet)rt.sheet.disabled=on;$('#beforeBtn')?.setAttribute('aria-pressed',on);R.host?.classList.toggle('show-orig',on)}
-/* Änderungen markieren */
+/* Highlight changes */
 R.markOn=false;
 function markChanges(){if(!R.root)return;R.root.querySelectorAll('.tsr-chg').forEach(x=>x.classList.remove('tsr-chg'));if(!R.markOn)return;
   const ch=new Set([...Object.keys(S.ov),...Object.keys(S.extra||{})]);let hit=0;if(!ch.size){toast('Noch keine Farben geändert.');return}
   for(const x of rRules()){const ds=decls(x);if(!ds.some(([p,v])=>[...v.matchAll(/var\((--[\w-]+)/g)].some(m=>ch.has(m[1]))))continue;try{R.body.querySelectorAll(x.s).forEach(el=>{el.classList.add('tsr-chg');hit++})}catch(e){}}
   toast(hit?`${hit} Elemente nutzen deine geänderten Farben.`:'Deine Änderungen wirken in dieser Ansicht nicht.')}
-/* Variable im Client aufblinken lassen */
+/* Flash a variable in the client */
 function flashVar(n){if(!R.root||!R.body)return 0;R.root.querySelectorAll('.tsr-flash').forEach(x=>x.classList.remove('tsr-flash'));
   const raw=k=>String((S.base==='dark'?BY[k]?.d:BY[k]?.l)||'');const set=new Set([n]);
   for(let i=0;i<6;i++){let grew=false;for(const k in BY){if(set.has(k))continue;if([...raw(k).matchAll(/var\((--[\w-]+)/g)].some(m=>set.has(m[1]))){set.add(k);grew=true}}if(!grew)break}
@@ -339,7 +339,7 @@ function baseNote(b,fresh){const other=b==='dark'?'Light':'Dark';const box=$('#b
   box.innerHTML=fresh?`${b==='dark'?'Dark':'Light'} hat eigene Werte, die ${other}-Werte bleiben gespeichert. <button class="btn sm" id="copyBase">Werte von ${other} übernehmen</button>`:`${b==='dark'?'Dark':'Light'}-Werte geladen, ${other} bleibt gespeichert.`;
   box.hidden=false;clearTimeout(box.t);box.t=setTimeout(()=>box.hidden=true,9000);
   $('#copyBase')?.addEventListener('click',()=>{const o=(S.byBase||{})[b==='dark'?'light':'dark'];if(!o)return;snapshot();S.ov={...o.ov};S.extra={...(o.extra||{})};S.imp={...(o.imp||{})};applyAll();renderAll();renderSimple();renderEl();box.hidden=true;toast('Werte übernommen.')})}
-/* Kontrast */
+/* Contrast */
 function relLum(c){const [r,g,b]=c.map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*r+.7152*g+.0722*b}
 function rgbaArr(s){const h=toHexA(s);if(h){const n=parseInt(h.hex.slice(1),16);return [n>>16&255,n>>8&255,n&255,h.a]}const st=stopsOf(s);if(st.length)return rgbaArr(st[0]);return null}
 function flat(fg,bg){const a=fg[3]??1;return [0,1,2].map(i=>fg[i]*a+bg[i]*(1-a))}
@@ -351,7 +351,7 @@ function fixContrast(f,b,min){snapshot();const cur=rgbaArr(resolved(f));if(!cur)
   for(let i=0;i<60;i++){lab=[Math.max(0,Math.min(1,lab[0]+(up?.012:-.012))),lab[1]*.97,lab[2]*.97];const rgb=fromLab(lab).map(v=>Math.max(0,Math.min(255,Math.round(v))));S.ov[f]='#'+rgb.map(v=>v.toString(16).padStart(2,'0')).join('').toUpperCase();applyAll();if(ratio(f,b)>=min)break}
   renderAll();renderSimple();toast(`${f} angepasst.`)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-fix]');if(b){const [f,bg,m]=b.dataset.fix.split('|');fixContrast(f,bg,+m)}});
-/* Schrift */
+/* Fonts */
 function fontScaleVars(){return V.filter(v=>/^--tsv-font-size/.test(v.n)).map(v=>v.n)}
 function basePx(n){const raw=String(baseRaw(n)||'').trim();const m=raw.match(/^(\d*\.?\d+)px$/);return m?+m[1]:null}
 function renderFont(){const box=$('#fontBox');if(!box)return;const f=S.font||{};const cur=S.ov['--tsv-font-family']||'';const known=FONTS.find(x=>x[0]===cur);
@@ -364,7 +364,7 @@ function renderFont(){const box=$('#fontBox');if(!box)return;const f=S.font||{};
   $('#fontScale').oninput=e=>{const sc=+e.target.value;if(pickStart!=='fontScale'){snapshot();pickStart='fontScale'}S.font={...(S.font||{}),scale:sc};
     fontScaleVars().forEach(n=>{const b=basePx(n);if(b==null)return;if(sc===100)delete S.ov[n];else S.ov[n]=(Math.round(b*sc)/100)+'px'});$('#fontScaleV').textContent=sc+' %';applyAll()};
   $('#fontScale').onchange=()=>{pickStart=null;renderAll()}}
-/* Entwürfe */
+/* Drafts */
 const DKEY='ts-theme-studio-drafts';
 function drafts(){try{return JSON.parse(localStorage.getItem(DKEY)||'[]')}catch(e){return []}}
 function saveDrafts(d){try{localStorage.setItem(DKEY,JSON.stringify(d));return true}catch(e){return false}}
@@ -383,17 +383,17 @@ function renderDrafts(){const list=drafts();const c=dlg(`<div class="dh"><h2>Ent
     if(a==='dup'){L.splice(i+1,0,{...L[i],name:L[i].name+' (Kopie)',ts:Date.now()});saveDrafts(L);renderDrafts()}
     if(a==='ren'){row.querySelector('div').innerHTML=`<input class="dren" value="${esc(L[i].name)}" aria-label="Neuer Name">`;const inp=row.querySelector('.dren');inp.focus();inp.select();const done=()=>{const v=inp.value.trim();if(v){L[i].name=v;saveDrafts(L)}renderDrafts()};inp.onkeydown=ev=>{if(ev.key==='Enter')done();if(ev.key==='Escape')renderDrafts()};inp.onblur=done}
     if(a==='del'){if(b.dataset.sure){L.splice(i,1);saveDrafts(L);renderDrafts()}else{b.dataset.sure=1;b.textContent='Wirklich löschen?';b.classList.add('danger')}}}}
-/* Hilfe & Einführung */
+/* Help & introduction */
 const IKEY='ts-theme-studio-intro';
 const INTRO=[['Das ist der echte Client','Die Vorschau zeigt die Oberfläche von TeamSpeak mit dem Original-CSS. Im Modus <b>Navigieren</b> öffnet ein Klick Ansichten, ein Rechtsklick Kontextmenüs und Esc geht zurück. Oben gibt es außerdem eine Galerie aller Ansichten.'],['Farben finden und ändern','Im Modus <b>Untersuchen</b> (oder mit Alt+Klick) zeigt ein Klick auf ein Element genau die Farben, die dort wirken. Du kannst sie direkt im kleinen Fenster ändern oder mit der Pipette übernehmen. Rechts stehen die Grundfarben, Vorlagen, Schrift und Bilder.'],['Speichern und exportieren','Unter <b>Entwürfe</b> sicherst du Zwischenstände. <b>Exportieren</b> erstellt ein fertiges Theme-Paket für den Client. Halte <b>B</b> gedrückt, um kurz das Original zu sehen.']];
 function showIntro(i=0){const [h,b]=INTRO[i];dlg(`<div class="dh"><h2>${h}</h2><button class="ib" data-i="close" aria-label="Schließen">×</button></div><p>${b}</p><div class="dots">${INTRO.map((_,k)=>`<i${k===i?' class="on"':''}></i>`).join('')}</div><div class="dbtns"><button class="btn" data-i="skip">${i<INTRO.length-1?'Überspringen':'Tastenkürzel'}</button><button class="btn primary" data-i="next">${i<INTRO.length-1?'Weiter':'Los geht’s'}</button></div>`,'intro').onclick=e=>{const a=e.target.closest('[data-i]')?.dataset.i;if(!a)return;try{localStorage.setItem(IKEY,'1')}catch(_){}
   if(a==='next'){if(i<INTRO.length-1)showIntro(i+1);else closeDlg()}if(a==='skip'){if(i<INTRO.length-1)closeDlg();else showHelp()}if(a==='close')closeDlg()}}
 const KEYS=[['← / →','Vorherige / nächste Ansicht'],['N','Navigieren'],['U','Untersuchen'],['Alt + Klick','Element untersuchen (in beiden Modi)'],['B gedrückt halten','Original ohne deine Änderungen zeigen'],['G','Galerie aller Ansichten'],['M','Änderungen im Client markieren'],['Esc','Zurück, Fenster schließen, Pipette abbrechen'],['Strg + Z / Strg + Y','Rückgängig / Wiederholen'],['Strg + K','Variable suchen (Expertenmodus)'],['Strg + S','Theme als ZIP exportieren'],['?','Diese Hilfe']];
 function showHelp(){dlg(`<div class="dh"><h2>Tastenkürzel</h2><button class="ib" data-h="close" aria-label="Schließen">×</button></div><table class="keys">${KEYS.map(([k,d])=>`<tr><td><kbd>${k}</kbd></td><td>${d}</td></tr>`).join('')}</table><div class="dbtns"><button class="btn" data-h="intro">Einführung ansehen</button><button class="btn primary" data-h="close">Schließen</button></div>`,'help').onclick=e=>{const a=e.target.closest('[data-h]')?.dataset.h;if(a==='close')closeDlg();if(a==='intro')showIntro(0)}}
-/* Galerie */
+/* Gallery */
 function showGallery(){if(!R.idx)return;const groups=[...new Set(R.idx.map(v=>v.g))];
   dlg(`<div class="dh"><h2>Alle Ansichten</h2><button class="ib" data-g="close" aria-label="Schließen">×</button></div><p class="note">Vorschaubilder zeigen das Original-Theme.</p>${groups.map(g=>`<p class="gh">${esc(g)}</p><div class="gal">${R.idx.map((v,i)=>v.g===g?`<button data-g="${i}"${i===R.cur?' class="cur"':''}><img loading="lazy" src="client/${LANG==="en"?"th-en":"th"}/${v.f.replace('.html','.jpg')}" alt=""><span>${esc(v.l)}</span></button>`:'').join('')}</div>`).join('')}`,'gallery').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;if(b.dataset.g==='close'){closeDlg();return}const i=+b.dataset.g;closeDlg();if(i!==R.cur){R.hist.push(R.cur);$('#realView').value=i;rShow(i)}}}
-/* Tastatur */
+/* Keyboard */
 document.addEventListener('keydown',e=>{const typing=e.target.matches('input,textarea,select,[contenteditable]');
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();tab('exp');setTimeout(()=>$('#dlZip')?.click(),50);return}
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();if(!S.expert){toast('Die Suche über alle Variablen gibt es im Expertenmodus.');return}tab('all');$('#aq')?.focus();return}
@@ -407,7 +407,7 @@ document.addEventListener('keydown',e=>{const typing=e.target.matches('input,tex
   else if(k==='?')showHelp();else if((k==='b'||k==='B')&&!e.repeat)setOriginal(true)},true);
 document.addEventListener('keyup',e=>{if(e.key==='b'||e.key==='B')setOriginal(false)});
 window.addEventListener('blur',()=>setOriginal(false));
-/* Leiste */
+/* Toolbar */
 (function(){const tools=$('#realTools');if(!tools)return;
   tools.insertAdjacentHTML('beforeend',`<button class="btn" id="galBtn" title="Alle Ansichten als Vorschaubilder (G)">Galerie</button><button class="btn" id="beforeBtn" aria-pressed="false" title="Gedrückt halten zeigt das Original ohne deine Änderungen (B)">Original</button><button class="btn" id="markBtn" aria-pressed="false" title="Elemente markieren, die deine geänderten Farben nutzen (M)">Änderungen markieren</button>`);
   $('.real-bar').insertAdjacentHTML('afterend','<p id="baseMsg" class="basemsg" hidden></p>');
