@@ -50,6 +50,8 @@ python3 tools/build.py
 
 Then test `index.html` locally, for example with `python3 -m http.server` and open http://localhost:8000. Opening `index.html` directly from disk does not work, because the browser then blocks loading the client files.
 
+Code in `src/js/` and `src/css/` is formatted with [Prettier](https://prettier.io) (settings in `.prettierrc.json`). Before committing, run `npx prettier --write src` (needs Node.js; only for development, the build itself does not need it).
+
 ### Re-capturing after a TeamSpeak update
 
 If TeamSpeak changes its interface, the replica is re-captured from your own client.
@@ -129,6 +131,8 @@ python3 tools/build.py
 ```
 
 Danach `index.html` lokal testen, zum Beispiel mit `python3 -m http.server` und http://localhost:8000 öffnen. Direktes Öffnen per Doppelklick funktioniert nicht, weil der Browser dann die Client-Dateien nicht laden darf.
+
+Der Code in `src/js/` und `src/css/` ist mit [Prettier](https://prettier.io) formatiert (Einstellungen in `.prettierrc.json`). Vor dem Commit `npx prettier --write src` ausführen (braucht Node.js; nur für die Entwicklung, der Build selbst braucht es nicht).
 
 ### Nach einem TeamSpeak-Update neu aufnehmen
 

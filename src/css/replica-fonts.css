@@ -1,18 +1,116 @@
-@font-face{font-family:"TS UI";font-weight:200;src:local("Segoe UI Light"),local("SegoeUI-Light")}
-@font-face{font-family:"TS UI";font-weight:300;src:local("Segoe UI Semilight"),local("SegoeUI-Semilight")}
-@font-face{font-family:"TS UI";font-weight:400;src:local("Segoe UI"),local("SegoeUI")}
-@font-face{font-family:"TS UI";font-weight:600;src:local("Segoe UI Semibold"),local("SegoeUI-Semibold")}
-@font-face{font-family:"TS UI";font-weight:700;src:local("Segoe UI Bold"),local("SegoeUI-Bold")}
-@font-face{font-family:"TS UI";font-style:italic;src:local("Segoe UI Italic")}
-.real-bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:0 0 10px}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
-.seg .btn{border:0;border-radius:0;min-height:36px}
-.seg .btn[aria-pressed=true]{background:var(--ptr);color:#fff}
-.real-tools{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;color:var(--sub);font-size:13px}
-.real-tools[hidden]{display:none}
-.real-tools select{min-height:36px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);padding:0 8px;font:inherit;font-size:14px;max-width:280px}
-.real-box{overflow:auto;border-radius:10px;box-shadow:0 1px 0 var(--line),0 8px 28px rgba(0,0,0,.18);max-height:calc(100vh - 200px);background:#111}
-.real-box[hidden]{display:none}
-.real-host{display:block;position:relative;overflow:hidden;cursor:crosshair}
+@font-face {
+  font-family: 'TS UI';
+  font-weight: 200;
+  src: local('Segoe UI Light'), local('SegoeUI-Light');
+}
+@font-face {
+  font-family: 'TS UI';
+  font-weight: 300;
+  src: local('Segoe UI Semilight'), local('SegoeUI-Semilight');
+}
+@font-face {
+  font-family: 'TS UI';
+  font-weight: 400;
+  src: local('Segoe UI'), local('SegoeUI');
+}
+@font-face {
+  font-family: 'TS UI';
+  font-weight: 600;
+  src: local('Segoe UI Semibold'), local('SegoeUI-Semibold');
+}
+@font-face {
+  font-family: 'TS UI';
+  font-weight: 700;
+  src: local('Segoe UI Bold'), local('SegoeUI-Bold');
+}
+@font-face {
+  font-family: 'TS UI';
+  font-style: italic;
+  src: local('Segoe UI Italic');
+}
+.real-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  align-items: center;
+  margin: 0 0 10px;
+}
+.seg {
+  display: inline-flex;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.seg .btn {
+  border: 0;
+  border-radius: 0;
+  min-height: 36px;
+}
+.seg .btn[aria-pressed='true'] {
+  background: var(--ptr);
+  color: #fff;
+}
+.real-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  align-items: center;
+  color: var(--sub);
+  font-size: 13px;
+}
+.real-tools[hidden] {
+  display: none;
+}
+.real-tools select {
+  min-height: 36px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--ink);
+  padding: 0 8px;
+  font: inherit;
+  font-size: 14px;
+  max-width: 280px;
+}
+.real-box {
+  overflow: auto;
+  border-radius: 10px;
+  box-shadow:
+    0 1px 0 var(--line),
+    0 8px 28px rgba(0, 0, 0, 0.18);
+  max-height: calc(100vh - 200px);
+  background: #111;
+}
+.real-box[hidden] {
+  display: none;
+}
+.real-host {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  cursor: crosshair;
+}
 
-.ogrp{border:1px solid var(--line);border-radius:10px;margin:0 0 8px;padding:0 10px}.ogrp>summary{cursor:pointer;padding:10px 0;font-weight:600;font-size:14px;display:flex;justify-content:space-between}.ogrp .ocount{font-weight:400;color:var(--sub);font-size:12.5px}.ogrp[open]>summary{border-bottom:1px solid var(--line);margin-bottom:6px}
+.ogrp {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  margin: 0 0 8px;
+  padding: 0 10px;
+}
+.ogrp > summary {
+  cursor: pointer;
+  padding: 10px 0;
+  font-weight: 600;
+  font-size: 14px;
+  display: flex;
+  justify-content: space-between;
+}
+.ogrp .ocount {
+  font-weight: 400;
+  color: var(--sub);
+  font-size: 12.5px;
+}
+.ogrp[open] > summary {
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 6px;
+}

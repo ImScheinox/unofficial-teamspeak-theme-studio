@@ -4,12 +4,62 @@
    COLOUR tool frame aluminium #e9eaec / night #141517, pointer orange #ff4f00 for selection so it stands out from TeamSpeak blue
    TYPE Geist for the tool, Noto Sans (client font) in the replica, Geist Mono for variables
    LAYOUT wide: replica left, inspector as a column on the right; narrow: toolbar, replica (scrolls horizontally), inspector below */
-:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--panel:light-dark(#ffffff,#1d1f22);--ink:light-dark(#141517,#ecedee);--sub:light-dark(#5b5f66,#9a9fa8);--line:light-dark(#d3d5d9,#2c2f34);--ptr:#ff4f00;--ok:light-dark(#0a7a3d,#3ecf7a);--warn:light-dark(#b3261e,#ff8a80)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:15px/1.5 Geist,system-ui,"Segoe UI",sans-serif;overflow-x:clip}
-code,.mono{font-family:"Geist Mono",Consolas,ui-monospace,monospace;font-size:12.5px}
-button,input,select,textarea{font:inherit;color:inherit}
-:focus-visible{outline:2px solid var(--ptr);outline-offset:2px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#e9eaec, #141517);
+  --panel: light-dark(#ffffff, #1d1f22);
+  --ink: light-dark(#141517, #ecedee);
+  --sub: light-dark(#5b5f66, #9a9fa8);
+  --line: light-dark(#d3d5d9, #2c2f34);
+  --ptr: #ff4f00;
+  --ok: light-dark(#0a7a3d, #3ecf7a);
+  --warn: light-dark(#b3261e, #ff8a80);
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+html,
+body {
+  margin: 0;
+}
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    15px/1.5 Geist,
+    system-ui,
+    'Segoe UI',
+    sans-serif;
+  overflow-x: clip;
+}
+code,
+.mono {
+  font-family: 'Geist Mono', Consolas, ui-monospace, monospace;
+  font-size: 12.5px;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+:focus-visible {
+  outline: 2px solid var(--ptr);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
