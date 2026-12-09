@@ -27,7 +27,7 @@ async function rInit(){
   $('#realView').innerHTML=groups.map(g=>`<optgroup label="${esc(g)}">${R.idx.map((v,i)=>v.g===g?`<option value="${i}">${esc(v.l)}</option>`:'').join('')}</optgroup>`).join('');
   R.host=document.createElement('div');R.host.className='real-host';box.replaceChildren(R.host);
   R.root=R.host.attachShadow({mode:'open'});
-  R.root.innerHTML=`<style id="rm">${R.css.main}</style><style id="rb"></style><style id="rr">${R.css.rt}</style><style id="rt"></style><style>${R_INSP}</style><div class="tsr-html"><div class="tsr-body"></div></div>`;
+  R.root.innerHTML=`<style id="rm">${R.css.main}</style><style id="rb"></style><style id="rr">${R.css.rt}</style><style id="rv">:host,::before,::after{}</style><style id="rt"></style><style>${R_INSP}</style><div class="tsr-html"><div class="tsr-body"></div></div>`;
   R.html=R.root.querySelector('.tsr-html');R.body=R.root.querySelector('.tsr-body');ensureRv();
   R.root.addEventListener('click',rClick,true);
   R.root.addEventListener('mouseover',rOver);
@@ -58,16 +58,21 @@ function rFit(){
   $('#realZoomVal').textContent=Math.round(k*100)+' %';
 }
 function rApply(){
-  if(!R.root)return;
+  if(!R.root)return;const now=performance.now(),gap=now-(R.la||0),min=Math.max(60,(R.ad||0)*3);clearTimeout(R.at);
+  if(gap>=min){R.la=now;rApplyNow()}else R.at=setTimeout(()=>{R.la=performance.now();rApplyNow()},min-gap)}
+function rApplyNow(){
+  if(!R.root)return;const t0=performance.now();requestAnimationFrame(()=>setTimeout(()=>{R.ad=performance.now()-t0-16}));
   if(R.base!==S.base){R.root.getElementById('rb').textContent=S.base==='dark'?R.css.dark:R.css.light;R.base=S.base;R.rules=null}
   const imp=n=>S.imp[n]?' !important':'';
   const decl=[...Object.entries(S.extra||{}),...Object.entries(S.ov||{})].map(([n,v])=>`${n}:${v}${imp(n)};`).join('');
-  let css=decl?`:host,::before,::after{${decl}}\n`:'';
+  const vs=rScope(`:host{${decl}}`),vin=vs.slice(vs.indexOf('{')+1,vs.lastIndexOf('}'));
+  if(vin!==R.vin){R.vin=vin;const rv=R.root.getElementById('rv');const rule=rv.sheet&&rv.sheet.cssRules[0];if(rule)rule.style.cssText=vin;else rv.textContent=`:host,::before,::after{${vin}}`}
+  let css='';
   try{css+=OPTS.filter(isOn).map(o=>o.css(S.opts[o.id])).join('\n')}catch(e){}
   try{css+='\n'+(areaCss(false,true)||'')}catch(e){}
   css+='\n'+(S.rules||'');
-  R.root.getElementById('rt').textContent=rScope(css);
-  try{renderContrast()}catch(e){}
+  const rt=rScope(css);if(rt!==R.rt){R.rt=rt;R.root.getElementById('rt').textContent=rt}
+  cancelAnimationFrame(R.cf);R.cf=requestAnimationFrame(()=>{try{renderContrast()}catch(e){}});
   if(R.hoverLock)applyHoverLock();
   if(R.markOn){clearTimeout(R.mt);R.mt=setTimeout(markChanges,400)}
   if($('#rpop')&&!$('#rpop').hidden)refreshPopRows();
@@ -315,7 +320,7 @@ function colorAt(x,y,text){for(const e of R.root.elementsFromPoint(x,y)){if(!R.b
 function finishPick(e){const n=R.pick;R.pick=null;R.host.style.cursor='';const c=colorAt(e.clientX,e.clientY,e.altKey);if(!c){toast('An dieser Stelle wurde keine Farbe gefunden.');return}
   const h=toHexA(c);if(!h){toast('Farbe nicht lesbar.');return}const v=h.a<1?rgbaOf(h.hex,h.a):h.hex.toUpperCase();setVar(n,v);refreshPopRows();toast(`${n} = ${v}`)}
 /* Before/after */
-function setOriginal(on){if(!R.root)return;const rt=R.root.getElementById('rt');if(rt&&rt.sheet)rt.sheet.disabled=on;$('#beforeBtn')?.setAttribute('aria-pressed',on);R.host?.classList.toggle('show-orig',on)}
+function setOriginal(on){if(!R.root)return;['rv','rt'].forEach(id=>{const st=R.root.getElementById(id);if(st&&st.sheet)st.sheet.disabled=on});$('#beforeBtn')?.setAttribute('aria-pressed',on);R.host?.classList.toggle('show-orig',on)}
 /* Highlight changes */
 R.markOn=false;
 function markChanges(){if(!R.root)return;R.root.querySelectorAll('.tsr-chg').forEach(x=>x.classList.remove('tsr-chg'));if(!R.markOn)return;
