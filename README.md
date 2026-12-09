@@ -30,8 +30,10 @@ An unofficial, browser-based theme editor for TeamSpeak 6. The preview is a repl
 | Path | Content |
 |---|---|
 | `index.html` | the finished page (built, do not edit by hand) |
-| `src/template.html` | page with the studio's interface, styles and logic |
-| `src/real.js` | client replica: rendering, navigation, inspecting |
+| `src/index.html` | page skeleton of the studio; `build.py` inlines the styles and scripts |
+| `src/css/` | studio styles, one file per area (inspector, export, simplified replica, …) |
+| `src/js/` | studio logic, one file per area; the order is set in `tools/build.py` |
+| `src/js/real.js` | client replica: rendering, navigation, inspecting |
 | `src/vars.json` | all client variables with dark and light values |
 | `src/i18n/` | English translations (studio and client interface); German is the source text |
 | `client/` | captured client views, CSS and icons (© TeamSpeak, see `NOTICE.md`) |
@@ -108,8 +110,10 @@ Ein inoffizieller Theme-Editor für TeamSpeak 6 im Browser. Die Vorschau ist ein
 | Pfad | Inhalt |
 |---|---|
 | `index.html` | die fertige Seite (wird gebaut, nicht von Hand bearbeiten) |
-| `src/template.html` | Seite mit Oberfläche, Stilen und Logik des Studios |
-| `src/real.js` | Nachbildung des Clients: Darstellung, Navigation, Untersuchen |
+| `src/index.html` | Grundgerüst der Seite; `build.py` fügt Stile und Skripte ein |
+| `src/css/` | Stile des Studios, eine Datei pro Bereich (Inspektor, Export, vereinfachte Nachbildung, …) |
+| `src/js/` | Logik des Studios, eine Datei pro Bereich; die Reihenfolge steht in `tools/build.py` |
+| `src/js/real.js` | Nachbildung des Clients: Darstellung, Navigation, Untersuchen |
 | `src/vars.json` | alle Variablen des Clients mit Dark- und Light-Werten |
 | `src/i18n/` | englische Übersetzungen (Studio und Client-Oberfläche) |
 | `client/` | aufgenommene Client-Ansichten, CSS und Icons (© TeamSpeak, siehe `NOTICE.md`) |

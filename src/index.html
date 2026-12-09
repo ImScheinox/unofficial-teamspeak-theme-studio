@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unofficial TeamSpeak Theme Studio</title>
+<meta name="description" content="Unofficial theme editor for TeamSpeak 6: style the real client and export a theme package. / Inoffizieller Theme-Editor für TeamSpeak 6: Farben am echten Client einstellen und als Theme-Paket exportieren.">
+<meta property="og:title" content="Unofficial TeamSpeak Theme Studio">
+<meta property="og:description" content="Style the real TeamSpeak client and export a theme. Farben am echten TeamSpeak-Client einstellen und als Theme exportieren.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230C1326'/%3E%3Ccircle cx='11' cy='12' r='5' fill='%231588FA'/%3E%3Ccircle cx='21' cy='12' r='5' fill='%23ff4f00'/%3E%3Ccircle cx='16' cy='21' r='5' fill='%2313F78D'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="css/studio.css">
+</head>
+<body>
+
+<link rel="stylesheet" href="css/topbar.css">
+<header class="tb">
+  <h1>Inoffizielles TeamSpeak Theme-Studio<span>Element anklicken, Farben einstellen, als Theme exportieren</span></h1>
+  <div class="seg" role="group" aria-label="Basis-Theme"><button id="baseDark" aria-pressed="true">Dark</button><button id="baseLight" aria-pressed="false">Light</button></div>
+  <button class="btn" id="undo" title="Rückgängig (Strg+Z)">Rückgängig</button>
+  <button class="btn" id="redo" title="Wiederholen (Strg+Y)">Wiederholen</button>
+  <button class="btn" id="resetAll" title="Alle Änderungen verwerfen und mit dem Standard-Theme neu beginnen">Zurücksetzen</button>
+  <label class="xtog" title="Formen, Größen, Schrift und Stil-Optionen bearbeiten"><input type="checkbox" id="expert"><span></span>Expertenmodus</label>
+  <button class="btn" id="draftsBtn" title="Entwürfe speichern, laden und verwalten">Entwürfe</button>
+  <button class="btn" id="importBtn">Importieren</button>
+  <button class="btn" id="langBtn" data-noi18n>EN</button>
+  <button class="btn" id="helpBtn" title="Hilfe und Tastenkürzel (?)" aria-label="Hilfe">?</button>
+  <span class="count" id="count"></span>
+  <button class="btn primary" id="toExport">Exportieren</button>
+</header>
+
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/replica-fonts.css">
+<main class="work">
+<section class="stage" aria-label="Client-Nachbildung">
+  <p class="stage-hint"><span id="stageHint">Klick auf ein Element zeigt, welche Farbe dort wirkt.</span>
+    <label hidden style="display:none"><input type="checkbox" id="showOutlines"> Klickbare Bereiche umranden</label>
+    <span id="hoverName" class="mono"></span></p>
+  <div class="real-bar">
+    <div class="seg" role="group" aria-label="Ansicht" hidden><button class="btn" id="modeReal" aria-pressed="true">Echter Client</button><button class="btn" id="modeSchema" aria-pressed="false">Schema</button></div>
+    <div id="realTools" class="real-tools">
+      <button class="btn" id="realPrev" aria-label="Vorherige Ansicht">‹</button>
+      <select id="realView" aria-label="Client-Ansicht"><option>Lade Client …</option></select>
+      <button class="btn" id="realNext" aria-label="Nächste Ansicht">›</button>
+      <div class="seg" role="group" aria-label="Klickverhalten"><button class="btn" id="clickNav" aria-pressed="true" title="Klicken öffnet Ansichten, Rechtsklick Kontextmenüs">Navigieren</button><button class="btn" id="clickInsp" aria-pressed="false" title="Klicken zeigt die wirkenden Variablen">Untersuchen</button></div>
+      <label>Zoom <select id="realZoom"><option value="fit">Einpassen</option><option value="0.5">50 %</option><option value="0.75">75 %</option><option value="1">100 %</option></select></label>
+      <span id="realZoomVal" class="mono"></span><span id="navMsg" class="note" aria-live="polite"></span>
+    </div>
+  </div>
+  <div id="realBox" class="real-box"><p class="note" style="padding:20px">Lade die Client-Oberfläche …</p></div>
+  <div id="schemaBox" hidden>
+  <div class="stage-scroll">
+
+<link rel="stylesheet" href="css/mock.css">
+<div id="app" data-base="dark" aria-label="Nachbildung des TeamSpeak-Clients">
+  <div class="m-bar" data-el="windowbar">
+    <span class="m-ico" style="--m:radial-gradient(circle,#000 55%,transparent 56%)"></span>
+    <span class="m-logo">Team<b>Speak</b></span>
+    <span class="m-ico" style="--m:linear-gradient(#000,#000)"></span>
+    <span class="m-ico" style="--m:radial-gradient(circle,#000 45%,transparent 46%)"></span>
+    <span class="m-win"><span>—</span><span>☐</span><span>✕</span></span>
+  </div>
+  <div class="m-body">
+    <aside class="m-side" data-el="sidebar">
+      <div class="m-search" data-el="search">Suchen / Verbinden</div>
+      <div class="m-sub" data-el="subtitle">Server</div>
+      <div class="m-row sel-item" data-el="sideitem"><span class="m-av" style="background:var(--tsv-contrast-bg)"></span>Beispiel-Community</div>
+      <div class="m-sub" data-el="subtitle">Gruppenchats</div>
+      <div class="m-row" data-el="presence"><span class="m-av"><i class="p-on"></i></span>Theme-Werkstatt<span class="m-count" data-el="badge">3</span></div>
+      <div class="m-row" data-el="presence"><span class="m-av"><i class="p-away"></i></span>Feierabendrunde</div>
+      <div class="m-row" data-el="presence"><span class="m-av"><i class="p-dnd"></i></span>Turnier-Orga</div>
+      <div class="m-sub" data-el="subtitle">Online-Kontakte</div>
+      <div class="m-row" data-el="presence"><span class="m-av"><i class="p-on"></i></span>Mara</div>
+      <div class="m-row" data-el="presence"><span class="m-av"><i class="p-away"></i></span>Jonas</div>
+      <div class="m-foot" data-el="sidefoot"><span class="m-av"><i class="p-on"></i></span>Du<span style="margin-left:auto" class="m-ico" style="--m:radial-gradient(circle,#000 50%,transparent 51%)"></span></div>
+    </aside>
+    <section class="m-tree" data-el="tree">
+      <div class="m-srv" data-el="serverheader"><span class="hex">B</span>Beispiel-Community</div>
+      <div class="m-ch" data-el="channel"><span class="cico" data-el="channelicon"></span>Talk 1</div>
+      <div class="m-ch hl" data-el="channelsel"><span class="cico"></span>Talk 2 (markiert)</div>
+      <div class="m-ch" data-el="channel"><span class="cico"></span>Games</div>
+      <div class="m-spacer" data-el="spacer">•·· Lobby ··•</div>
+      <div class="m-cl talk" data-el="client"><span class="bub"></span>Mara (spricht)<span class="m-badges" data-el="badges">A · DE</span></div>
+      <div class="m-cl" data-el="clientsilent"><span class="bub"></span>Jonas</div>
+      <div class="m-cl cmd" data-el="commander"><span class="bub"></span>Lea (Commander)</div>
+      <div class="m-cl self" data-el="selfclient"><span class="bub"></span>Du (eigener Client)</div>
+      <div class="m-ch" data-el="channel"><span class="cico"></span>AFK</div>
+      <div class="m-spacer" data-el="spacer">— — — — —</div>
+      <div class="m-ch" data-el="channel"><span class="cico"></span>Gäste</div>
+      <div class="m-tfoot"><span class="m-btn" data-el="button">＋ Channel erstellen</span><span class="m-constr" data-el="constructive">Stream starten</span></div>
+    </section>
+    <section class="m-main" data-el="main">
+      <div class="m-head" data-el="header"><span>Lobby</span>
+        <span class="m-tabs" data-el="tabs"><span class="on" data-view="chat">Chat</span><span data-view="settings">Einstellungen</span></span></div>
+      <div class="m-chat" id="mChat" data-el="main">
+        <div class="m-sys" data-el="system">Du bist dem Channel beigetreten</div>
+        <div class="m-msg"><span class="m-av"><i class="p-on"></i></span><div><span class="who">Mara</span><span class="m-ts" data-el="timestamp">19:02</span></div>
+          <div class="m-bubble" data-el="bubble">Hat jemand Lust auf eine Runde? <span class="m-mention" data-el="mention">@Du</span></div>
+          <div class="m-bubble" data-el="bubble">Hier der Link: <span class="m-link" data-el="link">beispiel.de/treffpunkt</span></div></div>
+        <div class="m-msg"><span class="m-av"><i class="p-on"></i></span><div><span class="who">Du</span><span class="m-ts" data-el="timestamp">19:03</span></div>
+          <div class="m-bubble self" data-el="bubbleself">Bin in zehn Minuten da.</div>
+          <div class="m-bubble ref" data-el="bubbleref">Antwort wird gerade verfasst …</div></div>
+        <div class="m-ctx" data-el="ctx">
+          <div class="it" data-el="ctxitem"><span class="ci" data-el="ctxicon"></span>Betreten</div>
+          <div class="it hv" data-el="ctxsel"><span class="ci"></span>Einzelheiten anzeigen</div>
+          <div class="it" data-el="ctxitem"><span class="ci"></span>Bearbeiten</div>
+          <div class="it err" data-el="ctxerror"><span class="ci"></span>Löschen</div>
+          <div class="sec" data-el="ctxsection">Werkzeuge</div>
+          <div class="it dis" data-el="ctxdisabled"><span class="ci"></span>Kopieren (deaktiviert)</div>
+          <div class="it" data-el="ctxitem"><span class="ci"></span>Lokale Aufzeichnung</div>
+        </div>
+        <span class="m-scroll" data-el="scroll"></span>
+      </div>
+      <div class="m-set" id="mSet" data-el="main" hidden>
+        <div class="m-card" data-el="card"><h4>Erscheinungsbild</h4>
+          <div class="m-line"><div>Benutzer-Theme<small>Theme eines Drittanbieters verwenden</small></div><span class="m-tog on" data-el="toggle"><i></i></span></div>
+          <div class="m-line"><div>Kompakte Liste<small>Weniger Abstand im Server-Baum</small></div><span class="m-tog" data-el="toggle"><i></i></span></div>
+          <div class="m-line"><div>Sprache</div><span class="m-select" data-el="select">Deutsch</span></div>
+          <div class="m-line"><div>Lautstärke</div><span class="m-slider" data-el="slider"><b></b><i></i></span></div>
+          <div class="m-line"><div>Nickname</div><span class="m-text" data-el="textinput">Du</span></div>
+        </div>
+        <div class="m-card" data-el="card"><h4>Status-Farben</h4>
+          <div class="m-status" data-el="status"><span class="on">● Online</span><span class="aw">● Abwesend</span><span class="er">● Fehler</span><span class="ac">✓ Bestätigt</span></div>
+          <div class="m-line"><span class="m-btn" data-el="button">Speichern</span><span class="m-btn danger" data-el="buttondanger">Abmelden</span></div>
+        </div>
+      </div>
+      <div class="m-input" data-el="chatinput" id="mInput">
+        <div class="m-tool" data-el="toolbar"><span>B</span><span><i>I</i></span><span><s>S</s></span><span>&lt;/&gt;</span><span>Sonstiges ›</span></div>
+        <div class="m-field">Nachricht senden <span>☺</span></div>
+      </div>
+    </section>
+  </div>
+</div>
+  </div>
+  <p class="stage-hint" style="margin-top:10px">Die Nachbildung ist vereinfacht und keine Kopie des Clients. Sie verwendet aber genau die Variablen, mit denen TeamSpeak die jeweiligen Flächen färbt (belegt an <code>main.css</code> und am Dark-Theme). Alle Namen und Inhalte sind Beispiele.</p>
+  </div>
+</section>
+
+<link rel="stylesheet" href="css/inspector.css">
+<aside class="insp" aria-label="Inspektor">
+  <div class="insp-grip" id="inspGrip" role="separator" aria-orientation="vertical" aria-label="Breite der Seitenleiste ändern" title="Ziehen ändert die Breite, Doppelklick setzt sie zurück" tabindex="0"></div>
+  <div class="itabs" role="tablist">
+    <button role="tab" data-t="simple" aria-selected="true">Farben</button>
+    <button role="tab" data-t="el" class="m-expert">Element</button>
+    <button role="tab" data-t="all" class="m-expert">Alle Farben</button>
+    <button role="tab" data-t="x" id="tabX" class="m-expert">Form &amp; Stil</button>
+    <button role="tab" data-t="exp">Export</button>
+  </div>
+  <div class="ipane on" id="p-simple">
+    <p class="ip-title st-keep">Deine Farben</p>
+    <div class="lvlseg st-keep" id="lvlSeg" role="group" aria-label="Umfang"><button data-lv="starter" aria-pressed="false">Starter: 3 Farben</button><button data-lv="simple" aria-pressed="false">Alle Grundfarben</button></div>
+    <p class="ip-desc st-keep" id="simpleDesc"></p>
+    <div id="starterBox" class="st-keep st-only"></div>
+    <div id="roles"></div>
+    <p class="gh">Lesbarkeit</p>
+    <div id="contrastBox"></div>
+    <p class="gh">Schrift</p>
+    <div id="fontBox"></div>
+    <p class="gh">Flächen &amp; Bilder</p>
+    <div id="areasS"></div>
+  </div>
+  <div class="ipane" id="p-el"></div>
+  <div class="ipane" id="p-all">
+    <div class="flt">
+      <input type="search" id="aq" placeholder="Variable suchen, z. B. chat, tint" aria-label="Variablen suchen">
+      <select id="ag" aria-label="Gruppe"></select>
+      <label><input type="checkbox" id="achanged"> nur geänderte</label>
+    </div>
+    <p class="note" id="acount"></p>
+    <div id="alist"></div>
+  </div>
+
+<link rel="stylesheet" href="css/export.css">
+  <div class="ipane" id="p-x">
+    <p class="ip-title">Form, Größe und Stil</p>
+    <p class="ip-desc">Radien, Rahmen, Abstände, Höhen, Schrift und Icons sind echte TeamSpeak-Variablen. Die Stil-Optionen erzeugen zusätzlich CSS-Regeln für die echten Klassen des Clients.</p>
+    <p class="gh">Flächen &amp; Bilder</p>
+    <div id="areasX"></div>
+    <p class="gh">Stil-Optionen</p>
+    <div id="optList"></div>
+    <div class="flt" style="margin-top:14px"><input type="search" id="xq" placeholder="Variable suchen, z. B. radius, padding, font" aria-label="Form-Variablen suchen"><label><input type="checkbox" id="xchanged"> nur geänderte</label></div>
+    <div id="xlist"></div>
+  </div>
+  <div class="ipane" id="p-exp">
+    <p class="ip-title">Als Theme exportieren</p>
+    <p class="ip-desc">Erzeugt einen Extension-Ordner nach dem Schema <code>docs/extensions.json</code> des Clients. Entpacken nach <code>%APPDATA%\TeamSpeak\Default\extensions\</code>, dann in den Einstellungen unter Erscheinungsbild „Benutzer-Theme“ einschalten und aktualisieren.</p>
+    <p class="note m-simple" id="autoNote">Name und Kennung werden automatisch vergeben: <b id="autoId"></b>. Erneutes Exportieren behält die Kennung, der Client ersetzt dann das alte Theme. Im Expertenmodus lassen sich alle Angaben ändern.</p>
+    <div class="ef m-expert">
+      <label>Name <small>5–64 Zeichen, erscheint in der Theme-Liste</small><input id="fName" value="Mein Theme"></label>
+      <label>Beschreibung <small>20–256 Zeichen</small><input id="fDesc" value="Ein eigenes Farbschema für den TeamSpeak-Client."></label>
+      <label>Identifier <small>Eindeutige Kennung. Gleiche Kennung = der Client ersetzt das alte Theme beim Update. Nur Kleinbuchstaben und Punkte.</small><span class="idrow"><input id="fId" value="de.deinname.meintheme"><button class="btn sm" id="fIdNew" type="button" title="Neue zufällige Kennung erzeugen">Neu</button></span></label>
+      <label>Autor <small>Dein Name oder Nutzername, mind. 3 Zeichen</small><input id="fAuthor" value="Dein Name"></label>
+      <label>Repository <small>https-Adresse, Pflichtfeld im Schema. Ohne eigenes Repo bleibt die Adresse des Studios.</small><input id="fRepo" value="https://github.com/ImScheinox/unofficial-teamspeak-theme-studio"></label>
+      <label>Version <small>SemVer, z. B. 1.0.0</small><input id="fVer" value="1.0.0"></label>
+      <input type="hidden" id="fLic" value="MIT">
+    </div>
+    <div class="radio m-expert" role="radiogroup" aria-label="Umfang"><label><input type="radio" name="scope" value="changed" checked> nur geänderte Variablen</label><label><input type="radio" name="scope" value="all"> alle Farben ausschreiben</label></div>
+    <label class="radio m-expert"><input type="checkbox" id="embedImg"><span>Bilder direkt in theme.css einbetten (statt als Dateien im Paket)</span></label>
+    <label class="radio m-expert"><input type="checkbox" id="impAll"><span>Variablen mit <code>!important</code> ausgeben (nötig nur, wenn ein anderes Theme dieselben Variablen überschreibt)</span></label>
+    <p class="note" id="valid"></p>
+    <div id="lintBox"></div>
+    <div class="ebtns">
+      <button class="btn primary" id="dlZip" hidden>ZIP herunterladen</button>
+      <button class="btn" id="cpCss">theme.css kopieren</button>
+      <button class="btn" id="cpPkg">package.json kopieren</button>
+      <span class="note" id="expMsg"></span>
+    </div>
+    <p class="gh">Vorschaubild (preview.png, 1024×768)</p>
+    <canvas id="prevCanvas" width="1024" height="768"></canvas>
+    <p class="gh">theme.css</p>
+    <div class="code" id="outCss"></div>
+    <p class="gh">package.json</p>
+    <div class="code" id="outPkg"></div>
+  </div>
+</aside>
+</main>
+<footer class="legal" id="legal">
+  <p>TeamSpeak ist eine Marke der TeamSpeak Systems GmbH. Die nachgebildete Client-Oberfläche, ihr CSS und ihre Icons sind © TeamSpeak Systems GmbH und werden mit Genehmigung verwendet.</p>
+  <p>Das Inoffizielle TeamSpeak Theme-Studio ist ein Community-Projekt von ImScheinox und kein offizielles Produkt der TeamSpeak Systems GmbH. Alles, was du hier einstellst, bleibt in deinem Browser. Es wird nichts hochgeladen.</p>
+  <p><a href="https://github.com/ImScheinox/unofficial-teamspeak-theme-studio" target="_blank" rel="noopener">Quellcode auf GitHub</a> · Code unter MIT-Lizenz</p>
+</footer>
+<div class="narrow" id="narrowNote" role="note">Das Theme-Studio ist für große Bildschirme gebaut. Auf dem Handy klappt das Bearbeiten nur eingeschränkt, am besten am PC öffnen.</div>
+
+<link rel="stylesheet" href="css/dialog.css">
+<dialog id="impDlg">
+  <p class="ip-title">Theme importieren</p>
+  <p class="ip-desc">Komplettes CSS eines vorhandenen Themes einfügen oder eine .css-Datei wählen. Variablen aus <code>:root</code>-Blöcken werden übernommen und in der Nachbildung angewendet, eigene Hilfsvariablen wie <code>--meinblau</code> eingeschlossen. Alle übrigen Regeln werden unverändert in den Export übernommen. Vorher prüft das Studio das CSS gegen den aktuellen Client.</p>
+  <p><input type="file" id="impFile" accept=".css,text/css"></p>
+  <textarea id="impText" placeholder="html:root { --tsv-bg: #101820; --tsv-tint: #ff4f00; }"></textarea>
+  <div id="impLint"></div>
+  <div class="ebtns"><button class="btn primary" id="impGo">Übernehmen</button><button class="btn" id="impCheck">Nur prüfen</button><button class="btn" id="impCancel">Abbrechen</button><span class="note" id="impMsg"></span></div>
+</dialog>
+
+<script id="vars" type="application/json">/*VARS*/</script>
+<script id="i18n" type="application/json">/*I18N*/</script>
+<script>
+{
+/*JS*/}
+</script>
+</body>
+</html>
