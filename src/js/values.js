@@ -1,31 +1,87 @@
 /* ===== Values ===== */
-const optStyle=document.createElement('style');document.head.appendChild(optStyle);
-const isOn=o=>S.opts[o.id]!=null&&S.opts[o.id]!==false&&!(o.range&&+S.opts[o.id]===o.range[3]);
-const probe=document.createElement('div');probe.style.cssText='position:absolute;width:1px;height:1px;left:-9px;top:-9px;pointer-events:none';app.appendChild(probe);
-const resCache=new Map();
-function resolved(n){let v=resCache.get(n);if(v!==undefined)return v;probe.style.background='';probe.style.background=`var(${n})`;const cs=getComputedStyle(probe);const bi=cs.backgroundImage;v=bi&&bi!=='none'?bi:cs.backgroundColor;resCache.set(n,v);return v}
-function current(n){return S.ov[n]??(S.base==='dark'?BY[n]?.d:BY[n]?.l)??''}
-const isGrad=v=>/gradient\(/i.test(v||'');
-function toHexA(c){const m=String(c).match(/rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[,\s/]+([\d.]+%?))?\s*\)/);if(!m)return null;const h=x=>Math.round(+x).toString(16).padStart(2,'0');let a=m[4]==null?1:(String(m[4]).endsWith('%')?parseFloat(m[4])/100:+m[4]);return{hex:'#'+h(m[1])+h(m[2])+h(m[3]),a:Math.round(a*100)/100}}
-function rgbaOf(hex,a){const n=parseInt(hex.slice(1),16);const r=n>>16&255,g=n>>8&255,b=n&255;return a>=1?hex.toUpperCase():`rgba(${r}, ${g}, ${b}, ${a})`}
-function stopsOf(g){return [...String(g).matchAll(/rgba?\([^)]*\)/g)].map(m=>m[0])}
+const optStyle = document.createElement('style');
+document.head.appendChild(optStyle);
+const isOn = o => S.opts[o.id] != null && S.opts[o.id] !== false && !(o.range && +S.opts[o.id] === o.range[3]);
+const probe = document.createElement('div');
+probe.style.cssText = 'position:absolute;width:1px;height:1px;left:-9px;top:-9px;pointer-events:none';
+app.appendChild(probe);
+const resCache = new Map();
+function resolved(n) {
+  let v = resCache.get(n);
+  if (v !== undefined) return v;
+  probe.style.background = '';
+  probe.style.background = `var(${n})`;
+  const cs = getComputedStyle(probe);
+  const bi = cs.backgroundImage;
+  v = bi && bi !== 'none' ? bi : cs.backgroundColor;
+  resCache.set(n, v);
+  return v;
+}
+function current(n) {
+  return S.ov[n] ?? (S.base === 'dark' ? BY[n]?.d : BY[n]?.l) ?? '';
+}
+const isGrad = v => /gradient\(/i.test(v || '');
+function toHexA(c) {
+  const m = String(c).match(/rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[,\s/]+([\d.]+%?))?\s*\)/);
+  if (!m) return null;
+  const h = x => Math.round(+x).toString(16).padStart(2, '0');
+  let a = m[4] == null ? 1 : String(m[4]).endsWith('%') ? parseFloat(m[4]) / 100 : +m[4];
+  return { hex: '#' + h(m[1]) + h(m[2]) + h(m[3]), a: Math.round(a * 100) / 100 };
+}
+function rgbaOf(hex, a) {
+  const n = parseInt(hex.slice(1), 16);
+  const r = (n >> 16) & 255,
+    g = (n >> 8) & 255,
+    b = n & 255;
+  return a >= 1 ? hex.toUpperCase() : `rgba(${r}, ${g}, ${b}, ${a})`;
+}
+function stopsOf(g) {
+  return [...String(g).matchAll(/rgba?\([^)]*\)/g)].map(m => m[0]);
+}
 
-function applyAll(){
-  resCache.clear();app.dataset.base=S.base;app.removeAttribute('style');
-  for(const [k,v] of Object.entries(S.extra))app.style.setProperty(k,v,S.imp[k]?'important':'');
-  for(const [k,v] of Object.entries(S.ov))app.style.setProperty(k,v,S.imp[k]?'important':'');
-  optStyle.textContent=OPTS.filter(o=>S.opts[o.id]!=null&&S.opts[o.id]!==false).map(o=>o.m(S.opts[o.id])).join('\n')+'\n'+(typeof areaCss==='function'?areaCss(true):'');
-  $('#expert').checked=!!S.expert;document.body.classList.toggle('expert',!!S.expert);$('#stageHint').textContent=typeof rHint==='function'?rHint():S.expert?'Klick auf ein Element zeigt alle seine Variablen rechts. Werte gelten sofort.':'Klick auf ein Element zeigt, welche Grundfarbe dort wirkt.';
-  $('#baseDark').setAttribute('aria-pressed',S.base==='dark');$('#baseLight').setAttribute('aria-pressed',S.base==='light');
-  const no=OPTS.filter(o=>isOn(o)).length;const n=Object.keys(S.ov).length;$('#count').innerHTML=n?`<b>${n}</b> ${n===1?'Variable':'Variablen'} geändert${no?` · <b>${no}</b> ${LANG==='en'?(no>1?'style options':'style option'):'Stil-Option'+(no>1?'en':'')}`:''}`:(no?`<b>${no}</b> ${LANG==='en'?(no>1?'style options':'style option'):'Stil-Option'+(no>1?'en':'')}`:'keine Änderungen');
-  $('#undo').disabled=!hist.length;$('#redo').disabled=!fut.length;
+function applyAll() {
+  resCache.clear();
+  app.dataset.base = S.base;
+  app.removeAttribute('style');
+  for (const [k, v] of Object.entries(S.extra)) app.style.setProperty(k, v, S.imp[k] ? 'important' : '');
+  for (const [k, v] of Object.entries(S.ov)) app.style.setProperty(k, v, S.imp[k] ? 'important' : '');
+  optStyle.textContent =
+    OPTS.filter(o => S.opts[o.id] != null && S.opts[o.id] !== false)
+      .map(o => o.m(S.opts[o.id]))
+      .join('\n') +
+    '\n' +
+    (typeof areaCss === 'function' ? areaCss(true) : '');
+  $('#expert').checked = !!S.expert;
+  document.body.classList.toggle('expert', !!S.expert);
+  $('#stageHint').textContent =
+    typeof rHint === 'function'
+      ? rHint()
+      : S.expert
+        ? 'Klick auf ein Element zeigt alle seine Variablen rechts. Werte gelten sofort.'
+        : 'Klick auf ein Element zeigt, welche Grundfarbe dort wirkt.';
+  $('#baseDark').setAttribute('aria-pressed', S.base === 'dark');
+  $('#baseLight').setAttribute('aria-pressed', S.base === 'light');
+  const no = OPTS.filter(o => isOn(o)).length;
+  const n = Object.keys(S.ov).length;
+  $('#count').innerHTML = n
+    ? `<b>${n}</b> ${n === 1 ? 'Variable' : 'Variablen'} geändert${no ? ` · <b>${no}</b> ${LANG === 'en' ? (no > 1 ? 'style options' : 'style option') : 'Stil-Option' + (no > 1 ? 'en' : '')}` : ''}`
+    : no
+      ? `<b>${no}</b> ${LANG === 'en' ? (no > 1 ? 'style options' : 'style option') : 'Stil-Option' + (no > 1 ? 'en' : '')}`
+      : 'keine Änderungen';
+  $('#undo').disabled = !hist.length;
+  $('#redo').disabled = !fut.length;
   save();
-  if(typeof rApply==='function')rApply();
+  if (typeof rApply === 'function') rApply();
 }
-function setVar(n,val,{commit=true}={}){
-  if(commit)snapshot();
-  const def=S.base==='dark'?BY[n]?.d:BY[n]?.l;
-  if(val==null||val===''||val===def){delete S.ov[n];delete S.imp[n]}else S.ov[n]=val;
-  applyAll();refreshRows();refreshX();refreshSimple();
+function setVar(n, val, { commit = true } = {}) {
+  if (commit) snapshot();
+  const def = S.base === 'dark' ? BY[n]?.d : BY[n]?.l;
+  if (val == null || val === '' || val === def) {
+    delete S.ov[n];
+    delete S.imp[n];
+  } else S.ov[n] = val;
+  applyAll();
+  refreshRows();
+  refreshX();
+  refreshSimple();
 }
-
