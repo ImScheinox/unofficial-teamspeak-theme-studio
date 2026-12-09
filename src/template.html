@@ -770,7 +770,7 @@ function i18nRoot(root,body){if(LANG!=='en'||!root)return;trNode(body);if(!root.
 function startI18n(){
   document.documentElement.lang=LANG;
   const b=$('#langBtn');if(b){b.textContent=LANG==='en'?'DE':'EN';b.title=LANG==='en'?'Auf Deutsch umschalten':'Switch to English';b.setAttribute('aria-label',b.title);
-    b.onclick=()=>{try{save();localStorage.setItem('ts-theme-studio-lang',LANG==='en'?'de':'en')}catch(e){}location.reload()}}
+    b.onclick=()=>{try{saveNow();localStorage.setItem('ts-theme-studio-lang',LANG==='en'?'de':'en')}catch(e){}location.reload()}}
   if(LANG!=='en'){document.title='Inoffizielles TeamSpeak Theme-Studio';return}
   document.title='Unofficial TeamSpeak Theme Studio';trNode(document.body);
   i18nObserve(document.body);
@@ -884,7 +884,10 @@ let S={base:'dark',ov:{},extra:{},imp:{},opts:{},rules:'',expert:false,meta:null
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.ov)S=Object.assign(S,s)}catch(e){}
 S.imp=S.imp||{};S.opts=S.opts||{};S.rules=S.rules||'';
 let hist=[],fut=[],selKey=null;
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){try{localStorage.setItem(KEY,JSON.stringify({...S,imgs:{}}))}catch(e2){}}};
+const saveNow=()=>{clearTimeout(saveNow.t);saveNow.t=0;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){try{localStorage.setItem(KEY,JSON.stringify({...S,imgs:{}}))}catch(e2){}}};
+const save=()=>{clearTimeout(saveNow.t);saveNow.t=setTimeout(saveNow,300)};
+addEventListener('pagehide',()=>{if(saveNow.t)saveNow()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&saveNow.t)saveNow()});
 const stateJ=()=>JSON.stringify({base:S.base,byBase:S.byBase||{},ov:S.ov,extra:S.extra,imp:S.imp,opts:S.opts,rules:S.rules,areas:S.areas,imgs:S.imgs,font:S.font||null,seeds:S.seeds||null,stn:S.starterNotes||null,sth:S.starterHints||null});
 function snapshot(){hist.push(stateJ());if(hist.length>200)hist.shift();fut=[]}
 function restore(j){const o=JSON.parse(j);if(o.base)S.base=o.base;S.byBase=o.byBase||{};S.font=o.font||null;S.seeds=o.seeds||null;S.starterNotes=o.stn||null;S.starterHints=o.sth||null;S.ov=o.ov;S.extra=o.extra;S.imp=o.imp||{};S.opts=o.opts||{};S.rules=o.rules||'';S.areas=o.areas||{};S.imgs=o.imgs||{};rerenderAreas();applyAll();renderAll();if($('#p-x').classList.contains('on'))renderX();if($('#p-simple').classList.contains('on')){renderSimple();if(S.level==='starter')renderStarter()}}
@@ -893,7 +896,8 @@ function restore(j){const o=JSON.parse(j);if(o.base)S.base=o.base;S.byBase=o.byB
 const optStyle=document.createElement('style');document.head.appendChild(optStyle);
 const isOn=o=>S.opts[o.id]!=null&&S.opts[o.id]!==false&&!(o.range&&+S.opts[o.id]===o.range[3]);
 const probe=document.createElement('div');probe.style.cssText='position:absolute;width:1px;height:1px;left:-9px;top:-9px;pointer-events:none';app.appendChild(probe);
-function resolved(n){probe.style.background='';probe.style.background=`var(${n})`;const cs=getComputedStyle(probe);const bi=cs.backgroundImage;return bi&&bi!=='none'?bi:cs.backgroundColor}
+const resCache=new Map();
+function resolved(n){let v=resCache.get(n);if(v!==undefined)return v;probe.style.background='';probe.style.background=`var(${n})`;const cs=getComputedStyle(probe);const bi=cs.backgroundImage;v=bi&&bi!=='none'?bi:cs.backgroundColor;resCache.set(n,v);return v}
 function current(n){return S.ov[n]??(S.base==='dark'?BY[n]?.d:BY[n]?.l)??''}
 const isGrad=v=>/gradient\(/i.test(v||'');
 function toHexA(c){const m=String(c).match(/rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[,\s/]+([\d.]+%?))?\s*\)/);if(!m)return null;const h=x=>Math.round(+x).toString(16).padStart(2,'0');let a=m[4]==null?1:(String(m[4]).endsWith('%')?parseFloat(m[4])/100:+m[4]);return{hex:'#'+h(m[1])+h(m[2])+h(m[3]),a:Math.round(a*100)/100}}
@@ -901,7 +905,7 @@ function rgbaOf(hex,a){const n=parseInt(hex.slice(1),16);const r=n>>16&255,g=n>>
 function stopsOf(g){return [...String(g).matchAll(/rgba?\([^)]*\)/g)].map(m=>m[0])}
 
 function applyAll(){
-  app.dataset.base=S.base;app.removeAttribute('style');
+  resCache.clear();app.dataset.base=S.base;app.removeAttribute('style');
   for(const [k,v] of Object.entries(S.extra))app.style.setProperty(k,v,S.imp[k]?'important':'');
   for(const [k,v] of Object.entries(S.ov))app.style.setProperty(k,v,S.imp[k]?'important':'');
   optStyle.textContent=OPTS.filter(o=>S.opts[o.id]!=null&&S.opts[o.id]!==false).map(o=>o.m(S.opts[o.id])).join('\n')+'\n'+(typeof areaCss==='function'?areaCss(true):'');
@@ -937,14 +941,14 @@ function rowHtml(n){
   </div>`;
 }
 function refreshRows(){
-  $$('.vrow').forEach(r=>{const n=r.dataset.n,res=resolved(n),ch=n in S.ov;r.classList.toggle('changed',ch);r.querySelector('.vsw i').style.background=res;
+  $$('.vrow').forEach(r=>{const n=r.dataset.n,res=resolved(n),ch=n in S.ov;r.classList.toggle('changed',ch);const sw=r.querySelector('.vsw i');if(sw.dataset.bg!==res){sw.dataset.bg=res;sw.style.background=res}
     const t=r.querySelector('[data-act=text]');if(document.activeElement!==t)t.value=current(n);
     r.querySelector('[data-act=reset]').hidden=!ch;
     const hx=toHexA(res),p=r.querySelector('[data-act=pick]'),a=r.querySelector('[data-act=alpha]');
     if(hx&&p&&document.activeElement!==p)p.value=hx.hex;if(hx&&a&&document.activeElement!==a)a.value=hx.a;
     const meta=r.querySelector('.vmeta');const v=BY[n];const def=S.base==='dark'?v.d:v.l;
     const ref=!ch&&/^var\(/.test(def||'')?`erbt von <code>${esc(def.replace(/^var\(|\)$/g,''))}</code>`:esc(v.g);
-    meta.innerHTML=`${ch?'<span style="color:var(--ptr)">geändert</span> · ':''}${ref}${v.u?` · ${v.u}× im CSS`:''}`;
+    const mh=`${ch?'<span style="color:var(--ptr)">geändert</span> · ':''}${ref}${v.u?` · ${v.u}× im CSS`:''}`;if(meta.dataset.h!==mh){meta.dataset.h=mh;meta.innerHTML=mh}
   });
   $$('.qk').forEach(q=>q.querySelector('.vsw i').style.background=resolved(q.dataset.n));
 }

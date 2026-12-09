@@ -770,7 +770,7 @@ function i18nRoot(root,body){if(LANG!=='en'||!root)return;trNode(body);if(!root.
 function startI18n(){
   document.documentElement.lang=LANG;
   const b=$('#langBtn');if(b){b.textContent=LANG==='en'?'DE':'EN';b.title=LANG==='en'?'Auf Deutsch umschalten':'Switch to English';b.setAttribute('aria-label',b.title);
-    b.onclick=()=>{try{save();localStorage.setItem('ts-theme-studio-lang',LANG==='en'?'de':'en')}catch(e){}location.reload()}}
+    b.onclick=()=>{try{saveNow();localStorage.setItem('ts-theme-studio-lang',LANG==='en'?'de':'en')}catch(e){}location.reload()}}
   if(LANG!=='en'){document.title='Inoffizielles TeamSpeak Theme-Studio';return}
   document.title='Unofficial TeamSpeak Theme Studio';trNode(document.body);
   i18nObserve(document.body);
@@ -884,7 +884,10 @@ let S={base:'dark',ov:{},extra:{},imp:{},opts:{},rules:'',expert:false,meta:null
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.ov)S=Object.assign(S,s)}catch(e){}
 S.imp=S.imp||{};S.opts=S.opts||{};S.rules=S.rules||'';
 let hist=[],fut=[],selKey=null;
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){try{localStorage.setItem(KEY,JSON.stringify({...S,imgs:{}}))}catch(e2){}}};
+const saveNow=()=>{clearTimeout(saveNow.t);saveNow.t=0;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){try{localStorage.setItem(KEY,JSON.stringify({...S,imgs:{}}))}catch(e2){}}};
+const save=()=>{clearTimeout(saveNow.t);saveNow.t=setTimeout(saveNow,300)};
+addEventListener('pagehide',()=>{if(saveNow.t)saveNow()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&saveNow.t)saveNow()});
 const stateJ=()=>JSON.stringify({base:S.base,byBase:S.byBase||{},ov:S.ov,extra:S.extra,imp:S.imp,opts:S.opts,rules:S.rules,areas:S.areas,imgs:S.imgs,font:S.font||null,seeds:S.seeds||null,stn:S.starterNotes||null,sth:S.starterHints||null});
 function snapshot(){hist.push(stateJ());if(hist.length>200)hist.shift();fut=[]}
 function restore(j){const o=JSON.parse(j);if(o.base)S.base=o.base;S.byBase=o.byBase||{};S.font=o.font||null;S.seeds=o.seeds||null;S.starterNotes=o.stn||null;S.starterHints=o.sth||null;S.ov=o.ov;S.extra=o.extra;S.imp=o.imp||{};S.opts=o.opts||{};S.rules=o.rules||'';S.areas=o.areas||{};S.imgs=o.imgs||{};rerenderAreas();applyAll();renderAll();if($('#p-x').classList.contains('on'))renderX();if($('#p-simple').classList.contains('on')){renderSimple();if(S.level==='starter')renderStarter()}}
@@ -893,7 +896,8 @@ function restore(j){const o=JSON.parse(j);if(o.base)S.base=o.base;S.byBase=o.byB
 const optStyle=document.createElement('style');document.head.appendChild(optStyle);
 const isOn=o=>S.opts[o.id]!=null&&S.opts[o.id]!==false&&!(o.range&&+S.opts[o.id]===o.range[3]);
 const probe=document.createElement('div');probe.style.cssText='position:absolute;width:1px;height:1px;left:-9px;top:-9px;pointer-events:none';app.appendChild(probe);
-function resolved(n){probe.style.background='';probe.style.background=`var(${n})`;const cs=getComputedStyle(probe);const bi=cs.backgroundImage;return bi&&bi!=='none'?bi:cs.backgroundColor}
+const resCache=new Map();
+function resolved(n){let v=resCache.get(n);if(v!==undefined)return v;probe.style.background='';probe.style.background=`var(${n})`;const cs=getComputedStyle(probe);const bi=cs.backgroundImage;v=bi&&bi!=='none'?bi:cs.backgroundColor;resCache.set(n,v);return v}
 function current(n){return S.ov[n]??(S.base==='dark'?BY[n]?.d:BY[n]?.l)??''}
 const isGrad=v=>/gradient\(/i.test(v||'');
 function toHexA(c){const m=String(c).match(/rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[,\s/]+([\d.]+%?))?\s*\)/);if(!m)return null;const h=x=>Math.round(+x).toString(16).padStart(2,'0');let a=m[4]==null?1:(String(m[4]).endsWith('%')?parseFloat(m[4])/100:+m[4]);return{hex:'#'+h(m[1])+h(m[2])+h(m[3]),a:Math.round(a*100)/100}}
@@ -901,7 +905,7 @@ function rgbaOf(hex,a){const n=parseInt(hex.slice(1),16);const r=n>>16&255,g=n>>
 function stopsOf(g){return [...String(g).matchAll(/rgba?\([^)]*\)/g)].map(m=>m[0])}
 
 function applyAll(){
-  app.dataset.base=S.base;app.removeAttribute('style');
+  resCache.clear();app.dataset.base=S.base;app.removeAttribute('style');
   for(const [k,v] of Object.entries(S.extra))app.style.setProperty(k,v,S.imp[k]?'important':'');
   for(const [k,v] of Object.entries(S.ov))app.style.setProperty(k,v,S.imp[k]?'important':'');
   optStyle.textContent=OPTS.filter(o=>S.opts[o.id]!=null&&S.opts[o.id]!==false).map(o=>o.m(S.opts[o.id])).join('\n')+'\n'+(typeof areaCss==='function'?areaCss(true):'');
@@ -937,14 +941,14 @@ function rowHtml(n){
   </div>`;
 }
 function refreshRows(){
-  $$('.vrow').forEach(r=>{const n=r.dataset.n,res=resolved(n),ch=n in S.ov;r.classList.toggle('changed',ch);r.querySelector('.vsw i').style.background=res;
+  $$('.vrow').forEach(r=>{const n=r.dataset.n,res=resolved(n),ch=n in S.ov;r.classList.toggle('changed',ch);const sw=r.querySelector('.vsw i');if(sw.dataset.bg!==res){sw.dataset.bg=res;sw.style.background=res}
     const t=r.querySelector('[data-act=text]');if(document.activeElement!==t)t.value=current(n);
     r.querySelector('[data-act=reset]').hidden=!ch;
     const hx=toHexA(res),p=r.querySelector('[data-act=pick]'),a=r.querySelector('[data-act=alpha]');
     if(hx&&p&&document.activeElement!==p)p.value=hx.hex;if(hx&&a&&document.activeElement!==a)a.value=hx.a;
     const meta=r.querySelector('.vmeta');const v=BY[n];const def=S.base==='dark'?v.d:v.l;
     const ref=!ch&&/^var\(/.test(def||'')?`erbt von <code>${esc(def.replace(/^var\(|\)$/g,''))}</code>`:esc(v.g);
-    meta.innerHTML=`${ch?'<span style="color:var(--ptr)">geändert</span> · ':''}${ref}${v.u?` · ${v.u}× im CSS`:''}`;
+    const mh=`${ch?'<span style="color:var(--ptr)">geändert</span> · ':''}${ref}${v.u?` · ${v.u}× im CSS`:''}`;if(meta.dataset.h!==mh){meta.dataset.h=mh;meta.innerHTML=mh}
   });
   $$('.qk').forEach(q=>q.querySelector('.vsw i').style.background=resolved(q.dataset.n));
 }
@@ -1391,7 +1395,7 @@ async function rInit(){
   $('#realView').innerHTML=groups.map(g=>`<optgroup label="${esc(g)}">${R.idx.map((v,i)=>v.g===g?`<option value="${i}">${esc(v.l)}</option>`:'').join('')}</optgroup>`).join('');
   R.host=document.createElement('div');R.host.className='real-host';box.replaceChildren(R.host);
   R.root=R.host.attachShadow({mode:'open'});
-  R.root.innerHTML=`<style id="rm">${R.css.main}</style><style id="rb"></style><style id="rr">${R.css.rt}</style><style id="rt"></style><style>${R_INSP}</style><div class="tsr-html"><div class="tsr-body"></div></div>`;
+  R.root.innerHTML=`<style id="rm">${R.css.main}</style><style id="rb"></style><style id="rr">${R.css.rt}</style><style id="rv">:host,::before,::after{}</style><style id="rt"></style><style>${R_INSP}</style><div class="tsr-html"><div class="tsr-body"></div></div>`;
   R.html=R.root.querySelector('.tsr-html');R.body=R.root.querySelector('.tsr-body');ensureRv();
   R.root.addEventListener('click',rClick,true);
   R.root.addEventListener('mouseover',rOver);
@@ -1422,16 +1426,21 @@ function rFit(){
   $('#realZoomVal').textContent=Math.round(k*100)+' %';
 }
 function rApply(){
-  if(!R.root)return;
+  if(!R.root)return;const now=performance.now(),gap=now-(R.la||0),min=Math.max(60,(R.ad||0)*3);clearTimeout(R.at);
+  if(gap>=min){R.la=now;rApplyNow()}else R.at=setTimeout(()=>{R.la=performance.now();rApplyNow()},min-gap)}
+function rApplyNow(){
+  if(!R.root)return;const t0=performance.now();requestAnimationFrame(()=>setTimeout(()=>{R.ad=performance.now()-t0-16}));
   if(R.base!==S.base){R.root.getElementById('rb').textContent=S.base==='dark'?R.css.dark:R.css.light;R.base=S.base;R.rules=null}
   const imp=n=>S.imp[n]?' !important':'';
   const decl=[...Object.entries(S.extra||{}),...Object.entries(S.ov||{})].map(([n,v])=>`${n}:${v}${imp(n)};`).join('');
-  let css=decl?`:host,::before,::after{${decl}}\n`:'';
+  const vs=rScope(`:host{${decl}}`),vin=vs.slice(vs.indexOf('{')+1,vs.lastIndexOf('}'));
+  if(vin!==R.vin){R.vin=vin;const rv=R.root.getElementById('rv');const rule=rv.sheet&&rv.sheet.cssRules[0];if(rule)rule.style.cssText=vin;else rv.textContent=`:host,::before,::after{${vin}}`}
+  let css='';
   try{css+=OPTS.filter(isOn).map(o=>o.css(S.opts[o.id])).join('\n')}catch(e){}
   try{css+='\n'+(areaCss(false,true)||'')}catch(e){}
   css+='\n'+(S.rules||'');
-  R.root.getElementById('rt').textContent=rScope(css);
-  try{renderContrast()}catch(e){}
+  const rt=rScope(css);if(rt!==R.rt){R.rt=rt;R.root.getElementById('rt').textContent=rt}
+  cancelAnimationFrame(R.cf);R.cf=requestAnimationFrame(()=>{try{renderContrast()}catch(e){}});
   if(R.hoverLock)applyHoverLock();
   if(R.markOn){clearTimeout(R.mt);R.mt=setTimeout(markChanges,400)}
   if($('#rpop')&&!$('#rpop').hidden)refreshPopRows();
@@ -1679,7 +1688,7 @@ function colorAt(x,y,text){for(const e of R.root.elementsFromPoint(x,y)){if(!R.b
 function finishPick(e){const n=R.pick;R.pick=null;R.host.style.cursor='';const c=colorAt(e.clientX,e.clientY,e.altKey);if(!c){toast('An dieser Stelle wurde keine Farbe gefunden.');return}
   const h=toHexA(c);if(!h){toast('Farbe nicht lesbar.');return}const v=h.a<1?rgbaOf(h.hex,h.a):h.hex.toUpperCase();setVar(n,v);refreshPopRows();toast(`${n} = ${v}`)}
 /* Before/after */
-function setOriginal(on){if(!R.root)return;const rt=R.root.getElementById('rt');if(rt&&rt.sheet)rt.sheet.disabled=on;$('#beforeBtn')?.setAttribute('aria-pressed',on);R.host?.classList.toggle('show-orig',on)}
+function setOriginal(on){if(!R.root)return;['rv','rt'].forEach(id=>{const st=R.root.getElementById(id);if(st&&st.sheet)st.sheet.disabled=on});$('#beforeBtn')?.setAttribute('aria-pressed',on);R.host?.classList.toggle('show-orig',on)}
 /* Highlight changes */
 R.markOn=false;
 function markChanges(){if(!R.root)return;R.root.querySelectorAll('.tsr-chg').forEach(x=>x.classList.remove('tsr-chg'));if(!R.markOn)return;
