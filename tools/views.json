@@ -1,0 +1,194 @@
+{
+ "1": [
+  "Server",
+  "Channel-Chat"
+ ],
+ "2": [
+  "Kontextmenüs",
+  "Channel"
+ ],
+ "3": [
+  "Kontextmenüs",
+  "Fremder Client"
+ ],
+ "4": [
+  "Kontextmenüs",
+  "Eigener Client"
+ ],
+ "5": [
+  "Kontextmenüs",
+  "Server"
+ ],
+ "6": [
+  "Kontextmenüs",
+  "Nachricht"
+ ],
+ "7": [
+  "Server",
+  "Channel-Info"
+ ],
+ "8": [
+  "Server",
+  "Channel-Dateien"
+ ],
+ "9": [
+  "Chat-Eingabe",
+  "Emoji-Auswahl"
+ ],
+ "10": [
+  "Chat-Eingabe",
+  "GIF-Auswahl"
+ ],
+ "11": [
+  "Chat-Eingabe",
+  "Formatierung „Sonstiges“"
+ ],
+ "14": [
+  "Gruppenchat",
+  "Angeheftete Nachrichten"
+ ],
+ "15": [
+  "Gruppenchat",
+  "Gruppen-Info"
+ ],
+ "16": [
+  "Gruppenchat",
+  "Gruppen-Einstellungen"
+ ],
+ "17": [
+  "Direktchat",
+  "Direktnachrichten"
+ ],
+ "18": [
+  "Kontextmenüs",
+  "Kontakt"
+ ],
+ "19": [
+  "Kontextmenüs",
+  "Gruppenchat"
+ ],
+ "20": [
+  "Einstellungen",
+  "Erscheinungsbild"
+ ],
+ "21": [
+  "Einstellungen",
+  "Konto"
+ ],
+ "22": [
+  "Einstellungen",
+  "Identitäten"
+ ],
+ "23": [
+  "Einstellungen",
+  "Privatsphäre"
+ ],
+ "24": [
+  "Einstellungen",
+  "Audio"
+ ],
+ "25": [
+  "Einstellungen",
+  "Video"
+ ],
+ "26": [
+  "Einstellungen",
+  "Tastenbelegungen"
+ ],
+ "27": [
+  "Einstellungen",
+  "Chats"
+ ],
+ "28": [
+  "Einstellungen",
+  "Whisper"
+ ],
+ "29": [
+  "Einstellungen",
+  "Benachrichtigungen"
+ ],
+ "30": [
+  "Einstellungen",
+  "Dateiübertragung"
+ ],
+ "31": [
+  "Einstellungen",
+  "Betriebssystem-spezifisch"
+ ],
+ "32": [
+  "Einstellungen",
+  "Remote Apps"
+ ],
+ "33": [
+  "Einstellungen",
+  "Über"
+ ],
+ "35": [
+  "Menüs",
+  "Eigener Status"
+ ],
+ "38": [
+  "Dialoge",
+  "Neuer Channel"
+ ],
+ "39": [
+  "Seitenleiste",
+  "Lesezeichen"
+ ],
+ "40": [
+  "Seitenleiste",
+  "Kontakte-Ansicht"
+ ],
+ "41": [
+  "Seitenleiste",
+  "Suche & Verlauf"
+ ],
+ "42": [
+  "Dashboard",
+  "Communitys erkunden"
+ ],
+ "43": [
+  "Showroom",
+  "UI-Showroom"
+ ],
+ "44": [
+  "Dashboard",
+  "Dashboard"
+ ],
+ "45": [
+  "Server-Verwaltung",
+  "Berechtigungen"
+ ],
+ "46": [
+  "Server-Verwaltung",
+  "Bannliste"
+ ],
+ "47": [
+  "Server-Verwaltung",
+  "Berechtigungsschlüssel"
+ ],
+ "48": [
+  "Server-Verwaltung",
+  "Server-Icons"
+ ],
+ "49": [
+  "Server-Verwaltung",
+  "Clientliste"
+ ],
+ "50": [
+  "Server-Verwaltung",
+  "Server-Snapshots"
+ ],
+ "51": [
+  "Dialoge",
+  "Stream starten"
+ ],
+ "52": [
+  "Dialoge",
+  "Stream starten · Einstellungen"
+ ],
+ "53": [
+  "Server",
+  "Server-Info"
+ ]
+}

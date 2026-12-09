@@ -1,0 +1,25 @@
+# Hinweise zu Marken und Urheberrecht / Trademark and copyright notice
+
+**Deutsch**
+
+TeamSpeak ist eine Marke der TeamSpeak Systems GmbH.
+
+Der Ordner `client/` enthält Material aus dem TeamSpeak-Client: das CSS der Oberfläche (`client/css.json`), Icons (`client/icons.json`, `client/ic/`) und den Aufbau der Oberfläche (`client/v*.html`). Dieses Material ist © TeamSpeak Systems GmbH und wird mit Genehmigung verwendet. Es fällt **nicht** unter die MIT-Lizenz dieses Projekts und darf nicht losgelöst von diesem Projekt weiterverwendet werden.
+
+Alle Namen, Nachrichten und Inhalte in den nachgebildeten Ansichten sind Platzhalter.
+
+Das Inoffizielles TeamSpeak Theme-Studio ist ein Community-Projekt und kein offizielles Produkt der TeamSpeak Systems GmbH.
+
+Schriften in `fonts/` (falls vorhanden): Noto Sans und Geist, SIL Open Font License 1.1.
+
+**English**
+
+TeamSpeak is a trademark of TeamSpeak Systems GmbH.
+
+The `client/` folder contains material from the TeamSpeak client: the interface CSS (`client/css.json`), icons (`client/icons.json`, `client/ic/`) and the interface markup (`client/v*.html`). This material is © TeamSpeak Systems GmbH and is used with permission. It is **not** covered by this project's MIT license and may not be reused separately from this project.
+
+All names, messages and content in the replicated views are placeholders.
+
+The Unofficial TeamSpeak Theme Studio is a community project and not an official product of TeamSpeak Systems GmbH.
+
+Fonts in `fonts/` (if present): Noto Sans and Geist, SIL Open Font License 1.1.

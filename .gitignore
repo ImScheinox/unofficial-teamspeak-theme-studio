@@ -1,0 +1,12 @@
+# Arbeitsordner der Aufnahme: enthält Rohdaten und die Zuordnung Original -> Ersatz. NIE hochladen.
+work/
+*.capture.json
+ts-capture*.json
+capture*.json
+map.json
+TSCAP3*.txt
+# Python / Systemdateien
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
