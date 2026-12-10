@@ -3,4 +3,5 @@ client/
 fonts/
 tools/
 *.json
+!templates/*.json
 *.md
