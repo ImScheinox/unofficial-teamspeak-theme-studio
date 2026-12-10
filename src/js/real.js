@@ -984,8 +984,17 @@ function rSnap(list) {
   }
   return s;
 }
+function rProbe() {
+  let s = R.root.getElementById('rp');
+  if (!s) {
+    s = document.createElement('style');
+    s.id = 'rp';
+    R.root.getElementById('rt').after(s);
+  }
+  return s;
+}
 function rTest(names, list) {
-  const st = R.root.getElementById('rv');
+  const st = rProbe();
   const base = rSnap(list);
   const eff = new Set();
   for (const n of names) {
@@ -996,7 +1005,7 @@ function rTest(names, list) {
   return eff;
 }
 async function rDeepScan(list, skip, onProgress) {
-  const st = R.root.getElementById('rv');
+  const st = rProbe();
   const base = rSnap(list);
   const eff = [];
   const all = COLOR.map(v => v.n).filter(n => !skip.has(n));
@@ -1130,6 +1139,8 @@ function showPop() {
       pickStart = null;
     });
     p.addEventListener('click', popClick);
+    p.addEventListener('toggle', placePop, true);
+    addEventListener('resize', placePop);
   }
   const s = R.sel;
   if (!s) {
