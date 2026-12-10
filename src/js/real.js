@@ -185,7 +185,7 @@ function rApply() {
   if (!R.root) return;
   const now = performance.now(),
     gap = now - (R.la || 0),
-    min = Math.max(60, (R.ad || 0) * 3);
+    min = Math.max(45, (R.ad || 0) * 3);
   clearTimeout(R.at);
   if (gap >= min) {
     R.la = now;

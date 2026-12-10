@@ -379,10 +379,18 @@ $('#p-simple').addEventListener('input', e => {
     snapshot();
     seedDrag = true;
   }
-  const sd = starterSeeds().slice();
-  sd[+el.dataset.s] = e.target.value;
-  applyStarter(sd, { commit: false });
+  /* Colour pickers can fire several times per frame while dragging; only the latest value matters */
+  seedPend = [+el.dataset.s, e.target.value];
+  if (!seedRaf)
+    seedRaf = requestAnimationFrame(() => {
+      seedRaf = 0;
+      const sd = starterSeeds().slice();
+      sd[seedPend[0]] = seedPend[1];
+      applyStarter(sd, { commit: false });
+    });
 });
+let seedPend = null,
+  seedRaf = 0;
 $('#p-simple').addEventListener('change', e => {
   seedDrag = false;
   const el = e.target.closest('.seed');

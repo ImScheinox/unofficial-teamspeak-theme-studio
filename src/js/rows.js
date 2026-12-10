@@ -19,7 +19,10 @@ function rowHtml(n) {
   </div>`;
 }
 function refreshRows() {
-  $$('.vrow').forEach(r => {
+  const rows = $$('.vrow'),
+    qk = $$('.qk');
+  resolveMany([...[...rows].map(r => r.dataset.n), ...[...qk].map(q => q.dataset.n)]);
+  rows.forEach(r => {
     const n = r.dataset.n,
       res = resolved(n),
       ch = n in S.ov;
@@ -48,7 +51,7 @@ function refreshRows() {
       meta.innerHTML = mh;
     }
   });
-  $$('.qk').forEach(q => (q.querySelector('.vsw i').style.background = resolved(q.dataset.n)));
+  qk.forEach(q => (q.querySelector('.vsw i').style.background = resolved(q.dataset.n)));
 }
 let pickStart = null;
 function onRowInput(e) {

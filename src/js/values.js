@@ -6,16 +6,31 @@ const probe = document.createElement('div');
 probe.style.cssText = 'position:absolute;width:1px;height:1px;left:-9px;top:-9px;pointer-events:none';
 app.appendChild(probe);
 const resCache = new Map();
+/* Resolve many variables in one style pass: write all probes first, then read.
+   Alternating writes and reads would force a full style recalculation per variable. */
+const probePool = [];
+function resolveMany(names) {
+  const want = [...new Set(names)].filter(n => !resCache.has(n));
+  if (!want.length) return;
+  while (probePool.length < want.length) {
+    const d = document.createElement('div');
+    d.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden;pointer-events:none';
+    probe.appendChild(d);
+    probePool.push(d);
+  }
+  want.forEach((n, i) => (probePool[i].style.background = `var(${n})`));
+  want.forEach((n, i) => {
+    const cs = getComputedStyle(probePool[i]);
+    const bi = cs.backgroundImage;
+    resCache.set(n, bi && bi !== 'none' ? bi : cs.backgroundColor);
+  });
+}
 function resolved(n) {
   let v = resCache.get(n);
   if (v !== undefined) return v;
-  probe.style.background = '';
-  probe.style.background = `var(${n})`;
-  const cs = getComputedStyle(probe);
-  const bi = cs.backgroundImage;
-  v = bi && bi !== 'none' ? bi : cs.backgroundColor;
-  resCache.set(n, v);
-  return v;
+  /* The role colours are almost always needed next, so fetch them in the same pass */
+  resolveMany([n, ...(typeof ROLES !== 'undefined' ? ROLES.map(r => r.vars[0]) : [])]);
+  return resCache.get(n);
 }
 function current(n) {
   return S.ov[n] ?? (S.base === 'dark' ? BY[n]?.d : BY[n]?.l) ?? '';

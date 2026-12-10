@@ -281,7 +281,18 @@ ref.hidden = true;
 document.body.appendChild(ref);
 const rprobe = document.createElement('div');
 ref.appendChild(rprobe);
+/* Base values only depend on Dark/Light, so each one is measured once */
+const baseCache = new Map();
 function baseResolved(n) {
+  const ck = S.base + '|' + n;
+  let v = baseCache.get(ck);
+  if (v === undefined) {
+    v = baseMeasure(n);
+    baseCache.set(ck, v);
+  }
+  return v;
+}
+function baseMeasure(n) {
   ref.dataset.base = S.base;
   ref.hidden = false;
   ref.style.cssText = 'position:absolute;left:-9999px;top:0;width:1px;height:1px;overflow:hidden';
