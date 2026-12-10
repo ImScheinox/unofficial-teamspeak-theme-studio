@@ -12,6 +12,8 @@ The Unofficial TeamSpeak Theme Studio is a community project and not an official
 
 Fonts in `fonts/`: Noto Sans, Geist and Geist Mono, SIL Open Font License 1.1 (license texts in `fonts/OFL-*.txt`).
 
+Minecraft is a trademark of Mojang Synergies AB / Microsoft. The templates `minecraft.grass` and `minecraft.wood` in `templates/` are unofficial fan themes inspired by its look and are not affiliated with or endorsed by Mojang or Microsoft. All their textures were drawn for this project.
+
 **Deutsch**
 
 TeamSpeak ist eine Marke der TeamSpeak Systems GmbH.
@@ -23,3 +25,5 @@ Alle Namen, Nachrichten und Inhalte in den nachgebildeten Ansichten sind Platzha
 Das Inoffizielles TeamSpeak Theme-Studio ist ein Community-Projekt und kein offizielles Produkt der TeamSpeak Systems GmbH.
 
 Schriften in `fonts/`: Noto Sans, Geist und Geist Mono, SIL Open Font License 1.1 (Lizenztexte in `fonts/OFL-*.txt`).
+
+Minecraft ist eine Marke von Mojang Synergies AB / Microsoft. Die Vorlagen `minecraft.grass` und `minecraft.wood` in `templates/` sind inoffizielle Fan-Themes, die sich an diesem Look orientieren. Sie stehen in keiner Verbindung zu Mojang oder Microsoft und werden von ihnen nicht unterstützt. Alle Texturen darin wurden für dieses Projekt selbst gezeichnet.

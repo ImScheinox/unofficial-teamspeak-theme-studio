@@ -211,6 +211,26 @@ function deriveFromSeeds(bg, accent, font, forceBase) {
     );
   return { base, c, notes, hints };
 }
+/* Complete templates (colors, shapes, rules and textures) in templates/ */
+const TEMPLATES = [
+  ['minecraft-grass', 'minecraft.grass', '#2B2A27', '#5EA33A', '#79553A'],
+  ['minecraft-wood', 'minecraft.wood', '#2B2A27', '#5EA33A', '#A2804E']
+];
+async function loadTemplate(id) {
+  try {
+    const r = await fetch(`templates/${id}.json`);
+    if (!r.ok) throw new Error(r.status);
+    const t = await r.text();
+    snapshot();
+    restore(t);
+    const tp = TEMPLATES.find(x => x[0] === id);
+    /* remember the loaded template so the automatic export keeps its name until something is changed */
+    S.tpl = { name: tp[1], sig: stateJ() };
+    save();
+  } catch (e) {
+    msg2('Vorlage konnte nicht geladen werden.');
+  }
+}
 const SEED_SUGG = [
   ['Original', '#2B3346', '#1588FA', '#FFFFFF'],
   ['Mitternacht', '#10151F', '#7C5CFF', '#ECEEF5'],
@@ -313,6 +333,13 @@ function renderStarter(onlyResult) {
         .map(c => `<b style="background:${c}"></b>`)
         .join('')}</i>${esc(s[0])}</button>`
   ).join('')}<button data-sg="dice" title="Zufällige, gut lesbare Kombination">🎲 Würfeln</button></div>
+  <p class="gh">Vorlagen</p><div class="presets">${TEMPLATES.map(
+    t =>
+      `<button data-tpl="${t[0]}" title="Komplettes Theme mit Texturen laden"><i>${t
+        .slice(2)
+        .map(c => `<b style="background:${c}"></b>`)
+        .join('')}</i>${esc(t[1])}</button>`
+  ).join('')}</div>
   <div id="stNotes"></div><p class="gh">Daraus abgeleitet</p><div class="stRes" id="stRes"></div>
   <p class="note">Passt fast? Unter „Alle Grundfarben“ kannst du jede der 14 Farben einzeln nachjustieren. Die drei Farben hier bleiben dabei Ausgangspunkt.</p><button class="btn" id="stMore">Mehr einstellen</button>`;
   } else
@@ -367,6 +394,11 @@ $('#p-simple').addEventListener('click', e => {
   const lv = e.target.closest('[data-lv]');
   if (lv) {
     setLvl(lv.dataset.lv);
+    return;
+  }
+  const tp = e.target.closest('[data-tpl]');
+  if (tp) {
+    loadTemplate(tp.dataset.tpl);
     return;
   }
   const sg = e.target.closest('[data-sg]');

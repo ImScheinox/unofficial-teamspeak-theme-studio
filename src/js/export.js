@@ -37,6 +37,18 @@ function autoMeta() {
     save();
   }
   const r = S.autoRand;
+  if (S.tpl && S.tpl.sig === stateJ()) {
+    const n = S.tpl.name;
+    return {
+      fName: `Theme-Studio ${n}`,
+      fDesc: tr('Eigenes Farbschema, erstellt mit dem Inoffiziellen TeamSpeak Theme-Studio.'),
+      fId: `de.imscheinox.themestudio.${n}`,
+      fAuthor: 'ImScheinox',
+      fRepo: 'https://github.com/ImScheinox/unofficial-teamspeak-theme-studio',
+      fVer: '1.0.0',
+      fLic: 'MIT'
+    };
+  }
   return {
     fName: `Theme-Studio ${r}`,
     fDesc: tr('Eigenes Farbschema, erstellt mit dem Inoffiziellen TeamSpeak Theme-Studio.'),
