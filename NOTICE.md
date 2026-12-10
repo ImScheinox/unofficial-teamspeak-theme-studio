@@ -14,6 +14,8 @@ Fonts in `fonts/`: Noto Sans, Geist and Geist Mono, SIL Open Font License 1.1 (l
 
 Minecraft is a trademark of Mojang Synergies AB / Microsoft. The templates `minecraft.grass` and `minecraft.wood` in `templates/` are unofficial fan themes inspired by its look and are not affiliated with or endorsed by Mojang or Microsoft. All their textures were drawn for this project.
 
+The other templates in `templates/` are unofficial fan themes as well. Cyberpunk 2077 is a trademark of CD PROJEKT S.A.; League of Legends and Arcane are trademarks of Riot Games, Inc. The templates `cyberpunk.2077`, `league.gold` and `league.graffiti` only borrow a general color scheme and style, are not affiliated with or endorsed by these companies and contain no artwork, logos or fonts from them. `phoenix` is an original theme in the style of common chat apps. `catppuccin` uses the colors of the Catppuccin palette (MIT license, https://github.com/catppuccin/catppuccin). All textures and pictures in the templates were drawn for this project.
+
 **Deutsch**
 
 TeamSpeak ist eine Marke der TeamSpeak Systems GmbH.
@@ -27,3 +29,5 @@ Das Inoffizielles TeamSpeak Theme-Studio ist ein Community-Projekt und kein offi
 Schriften in `fonts/`: Noto Sans, Geist und Geist Mono, SIL Open Font License 1.1 (Lizenztexte in `fonts/OFL-*.txt`).
 
 Minecraft ist eine Marke von Mojang Synergies AB / Microsoft. Die Vorlagen `minecraft.grass` und `minecraft.wood` in `templates/` sind inoffizielle Fan-Themes, die sich an diesem Look orientieren. Sie stehen in keiner Verbindung zu Mojang oder Microsoft und werden von ihnen nicht unterstützt. Alle Texturen darin wurden für dieses Projekt selbst gezeichnet.
+
+Auch die übrigen Vorlagen in `templates/` sind inoffizielle Fan-Themes. Cyberpunk 2077 ist eine Marke der CD PROJEKT S.A., League of Legends und Arcane sind Marken der Riot Games, Inc. Die Vorlagen `cyberpunk.2077`, `league.gold` und `league.graffiti` übernehmen nur ein allgemeines Farbschema und einen Stil, stehen in keiner Verbindung zu diesen Unternehmen und enthalten keine Grafiken, Logos oder Schriften von ihnen. `phoenix` ist ein eigenes Theme im Stil verbreiteter Chat-Apps. `catppuccin` verwendet die Farben der Catppuccin-Palette (MIT-Lizenz, https://github.com/catppuccin/catppuccin). Alle Texturen und Bilder in den Vorlagen wurden für dieses Projekt selbst gezeichnet.

@@ -42,7 +42,7 @@ function autoMeta() {
     return {
       fName: `Theme-Studio ${n}`,
       fDesc: tr('Eigenes Farbschema, erstellt mit dem Inoffiziellen TeamSpeak Theme-Studio.'),
-      fId: `de.imscheinox.themestudio.${n}`,
+      fId: `de.imscheinox.themestudio.${S.tpl.id || n}`,
       fAuthor: 'ImScheinox',
       fRepo: 'https://github.com/ImScheinox/unofficial-teamspeak-theme-studio',
       fVer: '1.0.0',

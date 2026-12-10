@@ -3649,9 +3649,17 @@ function deriveFromSeeds(bg, accent, font, forceBase) {
   return { base, c, notes, hints };
 }
 /* Complete templates (colors, shapes, rules and textures) in templates/ */
+/* id, display name, identifier part (letters and dots only), three swatch colors */
 const TEMPLATES = [
-  ['minecraft-grass', 'minecraft.grass', '#2B2A27', '#5EA33A', '#79553A'],
-  ['minecraft-wood', 'minecraft.wood', '#2B2A27', '#5EA33A', '#A2804E']
+  ['minecraft-grass', 'minecraft.grass', 'minecraft.grass', '#2B2A27', '#5EA33A', '#79553A'],
+  ['minecraft-wood', 'minecraft.wood', 'minecraft.wood', '#2B2A27', '#5EA33A', '#A2804E'],
+  ['cyberpunk-neon', 'cyberpunk.neon', 'cyberpunk.neon', '#0D0B18', '#FF2E88', '#00F0FF'],
+  ['cyberpunk-2077', 'cyberpunk.2077', 'cyberpunk.nightcity', '#0A0A0C', '#FCEE0A', '#02D7F2'],
+  ['league-gold', 'league.gold', 'league.gold', '#091428', '#C8AA6E', '#0AC8B9'],
+  ['league-graffiti', 'league.graffiti', 'league.graffiti', '#120A1E', '#FF3DA8', '#3FD0FF'],
+  ['phoenix', 'phoenix', 'phoenix', '#313338', '#5865F2', '#DBDEE1'],
+  ['mocha', 'mocha', 'mocha', '#231B16', '#D9A066', '#EED9C4'],
+  ['catppuccin', 'catppuccin', 'catppuccin', '#1E1E2E', '#CBA6F7', '#F5C2E7']
 ];
 async function loadTemplate(id) {
   try {
@@ -3662,7 +3670,7 @@ async function loadTemplate(id) {
     restore(t);
     const tp = TEMPLATES.find(x => x[0] === id);
     /* remember the loaded template so the automatic export keeps its name until something is changed */
-    S.tpl = { name: tp[1], sig: stateJ() };
+    S.tpl = { name: tp[1], id: tp[2], sig: stateJ() };
     save();
   } catch (e) {
     msg2('Vorlage konnte nicht geladen werden.');
@@ -3773,7 +3781,7 @@ function renderStarter(onlyResult) {
   <p class="gh">Vorlagen</p><div class="presets">${TEMPLATES.map(
     t =>
       `<button data-tpl="${t[0]}" title="Komplettes Theme mit Texturen laden"><i>${t
-        .slice(2)
+        .slice(3)
         .map(c => `<b style="background:${c}"></b>`)
         .join('')}</i>${esc(t[1])}</button>`
   ).join('')}</div>
@@ -4779,7 +4787,7 @@ function autoMeta() {
     return {
       fName: `Theme-Studio ${n}`,
       fDesc: tr('Eigenes Farbschema, erstellt mit dem Inoffiziellen TeamSpeak Theme-Studio.'),
-      fId: `de.imscheinox.themestudio.${n}`,
+      fId: `de.imscheinox.themestudio.${S.tpl.id || n}`,
       fAuthor: 'ImScheinox',
       fRepo: 'https://github.com/ImScheinox/unofficial-teamspeak-theme-studio',
       fVer: '1.0.0',
