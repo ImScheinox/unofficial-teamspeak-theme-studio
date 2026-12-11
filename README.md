@@ -25,6 +25,8 @@ An unofficial, browser-based theme editor for TeamSpeak 6. The preview is a repl
 2. Unzip it to `%APPDATA%\TeamSpeak\Default\extensions\` (Windows).
 3. In the client, enable "User theme" under **Settings → Appearance** and select the theme.
 
+To install all templates from your local copy at once, for example while working on them, run `python3 tools/install_themes.py`. It exports every template, replaces its folder in the TeamSpeak extensions folder and leaves other themes alone. The folder is detected on Windows, Linux and macOS; `--target` sets it by hand. `--only league-gold minecraft-grass` installs single templates, `--list` shows their ids. Needs Playwright (see below). Restart TeamSpeak afterwards.
+
 ### Repository layout
 
 | Path | Content |
@@ -106,6 +108,8 @@ Ein inoffizieller Theme-Editor für TeamSpeak 6 im Browser. Die Vorschau ist ein
 1. Im Studio auf **Exportieren** klicken. Es wird eine ZIP-Datei heruntergeladen.
 2. Die ZIP entpacken nach `%APPDATA%\TeamSpeak\Default\extensions\` (Windows).
 3. Im Client unter **Einstellungen → Erscheinungsbild** „Benutzer-Theme“ einschalten und das Theme wählen.
+
+Um alle Vorlagen aus der lokalen Kopie auf einmal zu installieren, etwa beim Arbeiten daran: `python3 tools/install_themes.py`. Das Skript exportiert jede Vorlage, ersetzt ihren Ordner im Extensions-Ordner von TeamSpeak und lässt andere Themes in Ruhe. Der Ordner wird unter Windows, Linux und macOS selbst gefunden, `--target` setzt ihn von Hand. `--only league-gold minecraft-grass` installiert einzelne Vorlagen, `--list` zeigt ihre IDs. Braucht Playwright (siehe unten). Danach TeamSpeak neu starten.
 
 ### Aufbau des Repos
 
