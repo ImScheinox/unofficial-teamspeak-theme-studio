@@ -273,9 +273,10 @@ async function loadTemplate(id) {
     const tp = TEMPLATES.find(x => x[0] === id);
     const grp = TPL_GROUPS.find(g => g[1].some(x => x[0] === id));
     /* remember the loaded template so the automatic export keeps its name until something is changed */
+    const tj = JSON.parse(t);
     S.tpl = grp
-      ? { name: grp[0], id: grp[0], sig: stateJ(), group: grp[0], member: id }
-      : { name: tp[1], id: tp[2], sig: stateJ(), variants: JSON.parse(t).variants || null };
+      ? { name: grp[0], id: grp[0], sig: stateJ(), group: grp[0], member: id, author: tj.author || null }
+      : { name: tp[1], id: tp[2], sig: stateJ(), variants: tj.variants || null, author: tj.author || null };
     save();
   } catch (e) {
     msg2('Vorlage konnte nicht geladen werden.');
