@@ -131,13 +131,18 @@ function pkgThemes() {
   const tv = S.tpl && S.tpl.sig === stateJ() && S.tpl.variants;
   if (tv && bases.length === 1) {
     const label = v => themeName(`${nm.slice(0, 27 - v.length).trimEnd()} · ${v}`);
+    const mst = tplMain();
     out[0].name = label(tv.main);
+    if (mst) {
+      const c0 = out[0].css;
+      out[0].css = () => withState(mst, c0);
+    }
     tv.list.forEach(v =>
       out.push({
         name: label(v.name),
         source: `theme-${v.id}.css`,
         image: `preview-${v.id}.png`,
-        ov: v.ov,
+        ov: { ...(mst ? mst.ov : S.ov), ...v.ov },
         css: () => variantCss(v, nm)
       })
     );
@@ -160,9 +165,13 @@ function pkgThemes() {
 }
 const STATE_KEYS = ['base', 'byBase', 'font', 'ov', 'extra', 'imp', 'opts', 'rules', 'areas', 'imgs'];
 function siblingState(tid, key) {
-  const o = JSON.parse(TPL_CACHE[tid]);
+  const st = tplState(tid);
   const imgs = {};
-  for (const [k, v] of Object.entries(o.imgs || {})) imgs[k] = { ...v, file: `${key}-${v.file}` };
+  for (const [k, v] of Object.entries(st.imgs)) imgs[k] = { ...v, file: `${key}-${v.file}` };
+  return { ...st, imgs };
+}
+function tplState(tid) {
+  const o = JSON.parse(TPL_CACHE[tid]);
   return {
     base: o.base || S.base,
     byBase: o.byBase || {},
@@ -173,9 +182,10 @@ function siblingState(tid, key) {
     opts: o.opts || {},
     rules: o.rules || '',
     areas: o.areas || {},
-    imgs
+    imgs: o.imgs || {}
   };
 }
+const tplMain = () => S.tpl && S.tpl.sig === stateJ() && S.tpl.variant && tplState(S.tpl.src);
 function withState(st, fn) {
   const keep = {};
   for (const k of STATE_KEYS) keep[k] = S[k];
@@ -633,7 +643,7 @@ $('#dlZip').onclick = async () => {
   const first = grp && grp[1][0];
   files.push({
     name: `${id}/preview.png`,
-    data: await previewPng(first ? siblingState(first[0], first[1].toLowerCase()) : null)
+    data: await previewPng(first ? siblingState(first[0], first[1].toLowerCase()) : tplMain() || null)
   });
   for (const t of pkgThemes()) {
     files.push({ name: `${id}/${t.source}`, data: t.css() });
@@ -641,7 +651,7 @@ $('#dlZip').onclick = async () => {
       const st = t.state();
       files.push({ name: `${id}/${t.image}`, data: await previewPng(st) });
       withState(st, () => areaFiles(id, files));
-    } else if (t.image) files.push({ name: `${id}/${t.image}`, data: await previewPng({ ov: { ...S.ov, ...t.ov } }) });
+    } else if (t.image) files.push({ name: `${id}/${t.image}`, data: await previewPng({ ov: t.ov }) });
   }
   if (!grp) areaFiles(id, files);
   const blob = zip(files);

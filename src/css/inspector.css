@@ -352,6 +352,25 @@
 .presets button:hover {
   border-color: var(--sub);
 }
+.presets button.on {
+  border-color: var(--ink);
+}
+.tplSub {
+  padding-left: 12px;
+}
+.tplSub span {
+  align-self: center;
+  color: var(--sub);
+  font-size: 13px;
+  margin-right: 4px;
+}
+.tplSub[hidden] {
+  display: none;
+}
+.tplSub button {
+  min-height: 30px;
+  padding: 4px 12px;
+}
 .presets i {
   display: flex;
   width: 34px;
