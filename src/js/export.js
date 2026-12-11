@@ -70,7 +70,9 @@ function fillMeta() {
   const n = $('#autoId');
   if (n) n.textContent = `${a.fName} · ${a.fId}`;
 }
+let META_LOCK = null;
 function metaVals() {
+  if (META_LOCK) return META_LOCK;
   if (!S.expert) return autoMeta();
   const m = {};
   Object.keys(VAL).forEach(k => (m[k] = $('#' + k).value.trim()));
@@ -140,7 +142,52 @@ function pkgThemes() {
       })
     );
   }
+  const grp = tplGroup();
+  if (grp && bases.length === 1 && out.length === 1) {
+    const label = v => themeName(`${nm.slice(0, 27 - v.length).trimEnd()} · ${v}`);
+    return grp[1].map(([tid, lab]) => {
+      const key = lab.toLowerCase();
+      return {
+        name: label(lab),
+        source: `theme-${key}.css`,
+        image: `preview-${key}.png`,
+        state: () => siblingState(tid, key),
+        css: () => withState(siblingState(tid, key), () => buildCss())
+      };
+    });
+  }
   return out;
+}
+const STATE_KEYS = ['base', 'byBase', 'font', 'ov', 'extra', 'imp', 'opts', 'rules', 'areas', 'imgs'];
+function siblingState(tid, key) {
+  const o = JSON.parse(TPL_CACHE[tid]);
+  const imgs = {};
+  for (const [k, v] of Object.entries(o.imgs || {})) imgs[k] = { ...v, file: `${key}-${v.file}` };
+  return {
+    base: o.base || S.base,
+    byBase: o.byBase || {},
+    font: o.font || null,
+    ov: o.ov || {},
+    extra: o.extra || {},
+    imp: o.imp || {},
+    opts: o.opts || {},
+    rules: o.rules || '',
+    areas: o.areas || {},
+    imgs
+  };
+}
+function withState(st, fn) {
+  const keep = {};
+  for (const k of STATE_KEYS) keep[k] = S[k];
+  const lock = META_LOCK;
+  META_LOCK = metaVals();
+  Object.assign(S, st);
+  try {
+    return fn();
+  } finally {
+    Object.assign(S, keep);
+    META_LOCK = lock;
+  }
 }
 function variantCss(v, nm) {
   const impAll = $('#impAll').checked;
@@ -521,10 +568,26 @@ const msg = t => {
   clearTimeout(msg.t);
   msg.t = setTimeout(() => ($('#expMsg').textContent = ''), 4000);
 };
-async function previewPng(extra) {
-  const keep = S.ov;
-  if (extra) {
-    S.ov = { ...keep, ...extra };
+async function preloadImgs() {
+  for (const st of Object.values(S.areas)) {
+    const im = st?.mode === 'img' && S.imgs[st.img];
+    if (!im) continue;
+    let I = PIMG[st.img];
+    if (!I || I.src !== im.data) {
+      I = PIMG[st.img] = new Image();
+      I.src = im.data;
+    }
+    try {
+      await I.decode();
+    } catch (e) {}
+  }
+}
+async function previewPng(st) {
+  const keep = {};
+  if (st) {
+    for (const k of STATE_KEYS) keep[k] = S[k];
+    Object.assign(S, st);
+    await preloadImgs();
     applyAll();
   }
   try {
@@ -532,10 +595,23 @@ async function previewPng(extra) {
     const png = await new Promise(r => $('#prevCanvas').toBlob(b => r(b), 'image/png'));
     return new Uint8Array(await png.arrayBuffer());
   } finally {
-    if (extra) {
-      S.ov = keep;
+    if (st) {
+      Object.assign(S, keep);
       applyAll();
       drawPreview();
+    }
+  }
+}
+function areaFiles(id, files) {
+  if ($('#embedImg').checked) return;
+  for (const a of AREAS) {
+    const st = S.areas[a.id];
+    const im = st?.mode === 'img' && S.imgs[st.img];
+    if (im && !files.some(f => f.name === `${id}/${im.file}`)) {
+      const bin = atob(im.data.split(',')[1]);
+      const u = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+      files.push({ name: `${id}/${im.file}`, data: u });
     }
   }
 }
@@ -545,25 +621,29 @@ $('#dlZip').onclick = async () => {
     return;
   }
   const id = metaVals().fId;
-  const files = [
-    { name: `${id}/package.json`, data: buildPkg() },
-    { name: `${id}/preview.png`, data: await previewPng() }
-  ];
+  const files = [{ name: `${id}/package.json`, data: buildPkg() }];
+  const grp = tplGroup();
+  if (grp)
+    try {
+      await Promise.all(grp[1].map(([tid]) => tplText(tid)));
+    } catch (e) {
+      msg('Vorlage konnte nicht geladen werden.');
+      return;
+    }
+  const first = grp && grp[1][0];
+  files.push({
+    name: `${id}/preview.png`,
+    data: await previewPng(first ? siblingState(first[0], first[1].toLowerCase()) : null)
+  });
   for (const t of pkgThemes()) {
     files.push({ name: `${id}/${t.source}`, data: t.css() });
-    if (t.image) files.push({ name: `${id}/${t.image}`, data: await previewPng(t.ov) });
+    if (t.state) {
+      const st = t.state();
+      files.push({ name: `${id}/${t.image}`, data: await previewPng(st) });
+      withState(st, () => areaFiles(id, files));
+    } else if (t.image) files.push({ name: `${id}/${t.image}`, data: await previewPng({ ov: { ...S.ov, ...t.ov } }) });
   }
-  if (!$('#embedImg').checked)
-    for (const a of AREAS) {
-      const st = S.areas[a.id];
-      const im = st?.mode === 'img' && S.imgs[st.img];
-      if (im && !files.some(f => f.name === `${id}/${im.file}`)) {
-        const bin = atob(im.data.split(',')[1]);
-        const u = new Uint8Array(bin.length);
-        for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
-        files.push({ name: `${id}/${im.file}`, data: u });
-      }
-    }
+  if (!grp) areaFiles(id, files);
   const blob = zip(files);
   if (!DL) {
     const u = URL.createObjectURL(blob);
