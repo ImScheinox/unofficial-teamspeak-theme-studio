@@ -250,6 +250,8 @@ function buildCss(noFx = false) {
   if (!Object.keys(groups).length && !extra.length && !lock.length)
     css += `  /* ${tr('keine Variablen geändert')} */\n`;
   css += '}\n';
+  if (lock.length && BASE_RULES && BASE_RULES[S.base])
+    css += `\n/* ${tr('Festgeschriebene Regeln des Standard-Themes')} (${bl}) */\n${BASE_RULES[S.base]}\n`;
   const ac = areaCss(false, $('#embedImg').checked);
   if (ac) css += `\n/* ${tr('Flächen & Bilder')} */\n` + ac + '\n';
   const on = OPTS.filter(o => isOn(o) && !(noFx && FX_VARIANTS.some(([id]) => id === o.id)));
@@ -258,6 +260,59 @@ function buildCss(noFx = false) {
       `\n/* ${tr('Stil-Optionen')} */\n` + on.map(o => `/* ${tr(o.l)} */\n${o.css(S.opts[o.id])}`).join('\n') + '\n';
   if (S.rules.trim()) css += `\n/* ${tr('Übernommene Regeln aus dem importierten Theme')} */\n` + S.rules.trim() + '\n';
   return css;
+}
+let BASE_RULES = null;
+let BASE_RULES_P = null;
+function cssBlocks(t) {
+  const out = new Map();
+  for (const m of t.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    const sel = m[1].trim();
+    if (/^(@|\d|from$|to$)/.test(sel) || /^:host\s*,/.test(sel)) continue;
+    const decl = new Map();
+    for (const d of m[2].split(';')) {
+      const i = d.indexOf(':');
+      if (i > 0) decl.set(d.slice(0, i).trim(), d.slice(i + 1).trim());
+    }
+    out.set(sel, new Map([...(out.get(sel) || []), ...decl]));
+  }
+  return out;
+}
+function pinRules(c) {
+  const main = cssBlocks(c.main),
+    bl = { dark: cssBlocks(c.dark), light: cssBlocks(c.light) };
+  const res = {};
+  for (const b of ['dark', 'light']) {
+    const own = bl[b],
+      oth = bl[b === 'dark' ? 'light' : 'dark'];
+    const sels = [...new Set([...own.keys(), ...oth.keys()])];
+    res[b] = sels
+      .map(sel => {
+        const a = own.get(sel) || new Map(),
+          o = oth.get(sel) || new Map();
+        const same = a.size === o.size && [...a].every(([k, v]) => o.get(k) === v);
+        if (same) return '';
+        const decl = new Map(a);
+        for (const k of o.keys())
+          if (!decl.has(k)) {
+            const mv = main.get(sel)?.get(k);
+            if (mv != null || k.startsWith('--')) decl.set(k, mv ?? 'inherit');
+          }
+        return decl.size ? `${sel}{${[...decl].map(([k, v]) => `${k}:${v}`).join(';')}}` : '';
+      })
+      .filter(Boolean)
+      .join('\n');
+  }
+  return res;
+}
+function loadBaseRules() {
+  if (!BASE_RULES_P)
+    BASE_RULES_P = fetch('client/css.json')
+      .then(r => r.json())
+      .then(c => (BASE_RULES = pinRules(c)))
+      .catch(() => {
+        BASE_RULES_P = null;
+      });
+  return BASE_RULES_P;
 }
 function otherBase() {
   return S.base === 'dark' ? 'light' : 'dark';
@@ -318,6 +373,7 @@ function validate() {
   return !bad.length;
 }
 function renderExp() {
+  if (!BASE_RULES) loadBaseRules().then(() => BASE_RULES && renderExp());
   validate();
   const p = parseTheme(buildCss());
   $('#lintBox').innerHTML = lintHtml(lintTheme(p), 'Prüfung des Exports');
@@ -650,6 +706,7 @@ $('#dlZip').onclick = async () => {
     msg('Bitte zuerst die markierten Felder korrigieren.');
     return;
   }
+  await loadBaseRules();
   const id = metaVals().fId;
   const files = [{ name: `${id}/package.json`, data: buildPkg() }];
   const grp = tplGroup();
