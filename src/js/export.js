@@ -115,13 +115,16 @@ function pkgThemes() {
       /* the client shows at most 30 characters: when a variant name gets longer, the automatic
          "Theme-Studio " prefix goes first, then the effect list gets tighter, the name is cut last */
       let base = nm;
-      if (set.length && (base + tag + sfx).length > 30) {
+      if ((set.length || tag) && (base + tag + sfx).length > 30) {
         base = base.replace(/^Theme-Studio\s+/, '');
         if ((base + tag + sfx).length > 30) sfx = ' · ' + set.map(f => f[1]).join('+');
       }
+      const ob = b && b !== S.base ? S.byBase[b] : null;
       out.push({
         name: themeName(base.slice(0, 30 - tag.length - sfx.length).trimEnd() + tag + sfx),
         source: file,
+        ...(ob && { image: `preview-${b}.png` }),
+        ...(ob && !set.length && { pv: { base: b, ov: ob.ov || {}, extra: ob.extra || {}, imp: ob.imp || {} } }),
         css: set.length
           ? () =>
               `/* ${nm}${tag}${sfx} */\n@import "${main}";\n\n/* ${tr('Stil-Optionen')} */\n${fxCss(set.map(f => f[0]))}\n`
@@ -734,7 +737,8 @@ $('#dlZip').onclick = async () => {
       const st = t.state();
       files.push({ name: `${id}/${t.image}`, data: await previewPng(st) });
       withState(st, () => areaFiles(id, files));
-    } else if (t.image) files.push({ name: `${id}/${t.image}`, data: await previewPng({ ov: t.ov }) });
+    } else if (t.pv) files.push({ name: `${id}/${t.image}`, data: await previewPng(t.pv) });
+    else if (t.image && t.ov) files.push({ name: `${id}/${t.image}`, data: await previewPng({ ov: t.ov }) });
   }
   if (!grp) areaFiles(id, files);
   const blob = zip(files);
