@@ -5457,15 +5457,21 @@ function pinRules(c) {
       .map(sel => {
         const a = own.get(sel) || new Map(),
           o = oth.get(sel) || new Map();
-        const same = a.size === o.size && [...a].every(([k, v]) => o.get(k) === v);
-        if (same) return '';
-        const decl = new Map(a);
-        for (const k of o.keys())
-          if (!decl.has(k)) {
-            const mv = main.get(sel)?.get(k);
-            if (mv != null || k.startsWith('--')) decl.set(k, mv ?? 'inherit');
+        const ms = main.get(sel);
+        const fix = new Map(),
+          soft = new Map();
+        for (const [k, v] of o) {
+          if (a.get(k) === v) continue;
+          if (a.has(k)) fix.set(k, a.get(k));
+          else {
+            const mv = ms?.get(k) ?? (k.startsWith('background') ? ms?.get('background') : undefined);
+            if (mv != null || k.startsWith('--') || k === 'color') fix.set(k, mv ?? 'inherit');
           }
-        return decl.size ? `${sel}{${[...decl].map(([k, v]) => `${k}:${v}`).join(';')}}` : '';
+        }
+        for (const [k, v] of a)
+          if (!o.has(k)) (ms?.has(k) || (k.startsWith('background') && ms?.has('background')) ? fix : soft).set(k, v);
+        const rule = (s, d) => (d.size ? `${s}{${[...d].map(([k, v]) => `${k}:${v}`).join(';')}}` : '');
+        return [rule(sel, fix), rule(sel.includes('::') ? sel : `:where(${sel})`, soft)].filter(Boolean).join('\n');
       })
       .filter(Boolean)
       .join('\n');
