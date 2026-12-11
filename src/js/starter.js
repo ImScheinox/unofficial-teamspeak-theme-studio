@@ -226,9 +226,7 @@ const TEMPLATES = [
   ['steam', 'steam', 'steam', '#1B2838', '#66C0F4', '#527A12'],
   ['factorio', 'factorio', 'factorio', '#313031', '#FF9F1B', '#8E8E8E'],
   ['hades', 'hades', 'hades', '#160B0C', '#E3B25C', '#B8261C'],
-  ['splatoon-1', 'splatoon.1', 'splatoon.first', '#1B1824', '#FF8A1F', '#3D5BFF'],
-  ['splatoon-2', 'splatoon.2', 'splatoon.second', '#1B1824', '#FF3AA8', '#B6F000'],
-  ['splatoon-3', 'splatoon.3', 'splatoon.third', '#1B1824', '#F5E600', '#7A2CFF'],
+  ['splatoon', 'splatoon', 'splatoon', '#1B1824', '#FF8A1F', '#3D5BFF'],
   ['counter-strike-2', 'counter-strike.2', 'counterstrike', '#14181E', '#DE9B35', '#5D79AE'],
   ['windows-xp', 'windows.xp', 'windowsxp', '#ECE9D8', '#0054E3', '#3C9B3C'],
   ['teamspeak-3', 'teamspeak.3', 'teamspeak.classic', '#F0F0F0', '#1E70B0', '#1C3F6E']
@@ -242,7 +240,7 @@ async function loadTemplate(id) {
     restore(t);
     const tp = TEMPLATES.find(x => x[0] === id);
     /* remember the loaded template so the automatic export keeps its name until something is changed */
-    S.tpl = { name: tp[1], id: tp[2], sig: stateJ() };
+    S.tpl = { name: tp[1], id: tp[2], sig: stateJ(), variants: JSON.parse(t).variants || null };
     save();
   } catch (e) {
     msg2('Vorlage konnte nicht geladen werden.');

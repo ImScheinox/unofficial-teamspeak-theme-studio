@@ -118,7 +118,20 @@ function pkgThemes() {
           : () => (b ? buildCssFor(b, on.length > 0) : buildCss(on.length > 0))
       });
     }
+  const tv = S.tpl && S.tpl.sig === stateJ() && S.tpl.variants;
+  if (tv && bases.length === 1) {
+    const label = v => themeName(`${nm.slice(0, 27 - v.length).trimEnd()} · ${v}`);
+    out[0].name = label(tv.main);
+    tv.list.forEach(v => out.push({ name: label(v.name), source: `theme-${v.id}.css`, css: () => variantCss(v, nm) }));
+  }
   return out;
+}
+function variantCss(v, nm) {
+  const impAll = $('#impAll').checked;
+  const vars = Object.entries(v.ov)
+    .map(([n, val]) => `  ${n}: ${val}${impAll || S.imp[n] ? ' !important' : ''};`)
+    .join('\n');
+  return `/* ${nm} · ${v.name} */\n@import "theme.css";\n\nhtml:root,\nhtml ::before,\nhtml ::after {\n${vars}\n}\n\n${v.rules}\n`;
 }
 function buildCss(noFx = false) {
   const m = metaVals(),

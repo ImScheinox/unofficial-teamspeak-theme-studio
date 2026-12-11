@@ -12,7 +12,7 @@ The Unofficial TeamSpeak Theme Studio is a community project and not an official
 
 Fonts in `fonts/`: Noto Sans, Geist and Geist Mono, SIL Open Font License 1.1 (license texts in `fonts/OFL-*.txt`).
 
-The templates `splatoon.1`, `splatoon.2` and `splatoon.3` embed Rubik and Rubik Spray Paint (Copyright 2015 The Rubik Project Authors), subset to Latin, SIL Open Font License 1.1 (license text in `fonts/OFL-Rubik.txt`). Splatoon is a trademark of Nintendo; these templates only borrow the general ink look and two-team colour scheme, are not affiliated with or endorsed by Nintendo and contain no artwork, logos or fonts from the games.
+The template `splatoon` (with the variants 1, 2 and 3) embeds Rubik and Rubik Spray Paint (Copyright 2015 The Rubik Project Authors), subset to Latin, SIL Open Font License 1.1 (license text in `fonts/OFL-Rubik.txt`). Splatoon is a trademark of Nintendo; the template only borrows the general ink look and two-team colour scheme, is not affiliated with or endorsed by Nintendo and contains no artwork, logos or fonts from the games.
 
 Minecraft is a trademark of Mojang Synergies AB / Microsoft. The templates `minecraft.grass` and `minecraft.wood` in `templates/` are unofficial fan themes inspired by its look and are not affiliated with or endorsed by Mojang or Microsoft. All their textures were drawn for this project.
 
@@ -30,7 +30,7 @@ Das Inoffizielles TeamSpeak Theme-Studio ist ein Community-Projekt und kein offi
 
 Schriften in `fonts/`: Noto Sans, Geist und Geist Mono, SIL Open Font License 1.1 (Lizenztexte in `fonts/OFL-*.txt`).
 
-Die Vorlagen `splatoon.1`, `splatoon.2` und `splatoon.3` enthalten Rubik und Rubik Spray Paint (Copyright 2015 The Rubik Project Authors), auf Latein reduziert, SIL Open Font License 1.1 (Lizenztext in `fonts/OFL-Rubik.txt`). Splatoon ist eine Marke von Nintendo; die Vorlagen übernehmen nur den allgemeinen Tinten-Look und das Zwei-Team-Farbschema, stehen in keiner Verbindung zu Nintendo und enthalten keine Grafiken, Logos oder Schriften aus den Spielen.
+Die Vorlage `splatoon` (mit den Varianten 1, 2 und 3) enthält Rubik und Rubik Spray Paint (Copyright 2015 The Rubik Project Authors), auf Latein reduziert, SIL Open Font License 1.1 (Lizenztext in `fonts/OFL-Rubik.txt`). Splatoon ist eine Marke von Nintendo; die Vorlage übernimmt nur den allgemeinen Tinten-Look und das Zwei-Team-Farbschema, steht in keiner Verbindung zu Nintendo und enthält keine Grafiken, Logos oder Schriften aus den Spielen.
 
 Minecraft ist eine Marke von Mojang Synergies AB / Microsoft. Die Vorlagen `minecraft.grass` und `minecraft.wood` in `templates/` sind inoffizielle Fan-Themes, die sich an diesem Look orientieren. Sie stehen in keiner Verbindung zu Mojang oder Microsoft und werden von ihnen nicht unterstützt. Alle Texturen darin wurden für dieses Projekt selbst gezeichnet.
 
