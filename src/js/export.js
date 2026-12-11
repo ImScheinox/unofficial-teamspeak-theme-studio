@@ -37,7 +37,7 @@ function autoMeta() {
     save();
   }
   const r = S.autoRand;
-  if (S.tpl && S.tpl.sig === stateJ()) {
+  if (tplIntact()) {
     const n = S.tpl.name;
     return {
       fName: `Theme-Studio ${n}`,
@@ -131,7 +131,7 @@ function pkgThemes() {
           : () => (b ? buildCssFor(b, on.length > 0) : buildCss(on.length > 0))
       });
     }
-  const tv = S.tpl && S.tpl.sig === stateJ() && S.tpl.variants;
+  const tv = tplIntact() && S.tpl.variants;
   if (tv && bases.length === 1) {
     const label = v => themeName(`${nm.slice(0, 27 - v.length).trimEnd()} · ${v}`);
     const mst = tplMain();
@@ -188,7 +188,12 @@ function tplState(tid) {
     imgs: o.imgs || {}
   };
 }
-const tplMain = () => S.tpl && S.tpl.sig === stateJ() && S.tpl.variant && tplState(S.tpl.src);
+/* with a variant loaded, the main file comes from the template itself; after a page reload it has to be fetched again */
+const tplMainId = () => tplIntact() && S.tpl.variant && S.tpl.src;
+const tplMain = () => {
+  const id = tplMainId();
+  return id && TPL_CACHE[id] ? tplState(id) : null;
+};
 function withState(st, fn) {
   const keep = {};
   for (const k of STATE_KEYS) keep[k] = S[k];
@@ -383,6 +388,11 @@ function validate() {
 }
 function renderExp() {
   if (!BASE_RULES) loadBaseRules().then(() => BASE_RULES && renderExp());
+  const mid = tplMainId();
+  if (mid && !TPL_CACHE[mid])
+    tplText(mid)
+      .then(() => renderExp())
+      .catch(() => {});
   validate();
   const p = parseTheme(buildCss());
   $('#lintBox').innerHTML = lintHtml(lintTheme(p), 'Prüfung des Exports');
@@ -717,19 +727,19 @@ $('#dlZip').onclick = async () => {
   }
   await loadBaseRules();
   const id = metaVals().fId;
-  const files = [{ name: `${id}/package.json`, data: buildPkg() }];
   const grp = tplGroup();
-  if (grp)
-    try {
-      await Promise.all(grp[1].map(([tid]) => tplText(tid)));
-    } catch (e) {
-      msg('Vorlage konnte nicht geladen werden.');
-      return;
-    }
+  const need = grp ? grp[1].map(([tid]) => tid) : [tplMainId()].filter(Boolean);
+  try {
+    await Promise.all(need.map(tplText));
+  } catch (e) {
+    msg('Vorlage konnte nicht geladen werden.');
+    return;
+  }
+  const files = [{ name: `${id}/package.json`, data: buildPkg() }];
   const first = grp && grp[1][0];
   files.push({
     name: `${id}/preview.png`,
-    data: await previewPng(first ? siblingState(first[0], first[1].toLowerCase()) : tplMain() || null)
+    data: await previewPng(first ? siblingState(first[0], first[1].toLowerCase()) : tplMain())
   });
   for (const t of pkgThemes()) {
     files.push({ name: `${id}/${t.source}`, data: t.css() });

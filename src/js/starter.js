@@ -264,7 +264,7 @@ async function tplText(id) {
   }
   return TPL_CACHE[id];
 }
-const tplGroup = () => S.tpl && S.tpl.sig === stateJ() && S.tpl.group && TPL_GROUPS.find(g => g[0] === S.tpl.group);
+const tplGroup = () => tplIntact() && S.tpl.group && TPL_GROUPS.find(g => g[0] === S.tpl.group);
 function tplCards() {
   const seen = new Set();
   return TEMPLATES.flatMap(t => {

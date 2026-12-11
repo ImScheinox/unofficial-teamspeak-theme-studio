@@ -48,6 +48,23 @@ const stateJ = () =>
     stn: S.starterNotes || null,
     sth: S.starterHints || null
   });
+/* Is the loaded template still unchanged? Switching between Dark and Light only swaps which set is active,
+   so with values for both bases the order does not count. With one base it does: the other one is empty. */
+function tplCanon(j) {
+  const o = JSON.parse(j);
+  const pick = x => ({ ov: x.ov || {}, extra: x.extra || {}, imp: x.imp || {} });
+  const filled = x => Object.keys(x.ov).length || Object.keys(x.extra).length;
+  const sets = { [o.base]: pick(o) };
+  for (const [b, x] of Object.entries(o.byBase || {})) if (b !== o.base) sets[b] = pick(x);
+  const both = ['dark', 'light'].every(b => sets[b] && filled(sets[b]));
+  for (const b of Object.keys(sets)) if (b !== o.base && !filled(sets[b])) delete sets[b];
+  return JSON.stringify({ ...o, ...pick({}), base: both ? null : o.base, byBase: null, sets: [sets.dark, sets.light] });
+}
+function tplIntact() {
+  if (!S.tpl || !S.tpl.sig) return false;
+  const j = stateJ();
+  return S.tpl.sig === j || tplCanon(S.tpl.sig) === tplCanon(j);
+}
 function snapshot() {
   hist.push(stateJ());
   if (hist.length > 200) hist.shift();
