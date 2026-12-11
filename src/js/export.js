@@ -220,7 +220,20 @@ function buildCss(noFx = false) {
     (groups[g] = groups[g] || []).push([n, val]);
   });
   const extra = Object.entries(S.extra);
-  let css = `/* ${m.fName} ${m.fVer}\n   ${LANG === 'en' ? `Base: ${S.base === 'dark' ? 'Dark' : 'Light'} (choose it as the default theme under Appearance in the client)\n   Made with the Unofficial TeamSpeak Theme Studio` : `Basis: ${S.base === 'dark' ? 'Dark' : 'Light'} (im Client unter Erscheinungsbild als Standard-Theme wählen)\n   Erstellt mit dem Inoffiziellen TeamSpeak Theme-Studio`} */\n\nhtml:root,\nhtml ::before,\nhtml ::after {\n`;
+  const lock = $('#lockBase').checked
+    ? V.filter(v => (v.d ?? '') !== (v.l ?? '') && !(v.n in S.ov) && !(v.n in S.extra) && !(all && v.k === 'c')).map(
+        v => [v.n, (S.base === 'dark' ? v.d : v.l) || 'initial']
+      )
+    : [];
+  const bl = S.base === 'dark' ? 'Dark' : 'Light';
+  const hint = lock.length
+    ? LANG === 'en'
+      ? 'looks the same with Dark and Light as default theme'
+      : 'sieht mit Dark und Light als Standard-Theme gleich aus'
+    : LANG === 'en'
+      ? 'choose it as the default theme under Appearance in the client'
+      : 'im Client unter Erscheinungsbild als Standard-Theme wählen';
+  let css = `/* ${m.fName} ${m.fVer}\n   ${LANG === 'en' ? `Base: ${bl} (${hint})\n   Made with the Unofficial TeamSpeak Theme Studio` : `Basis: ${bl} (${hint})\n   Erstellt mit dem Inoffiziellen TeamSpeak Theme-Studio`} */\n\nhtml:root,\nhtml ::before,\nhtml ::after {\n`;
   if (extra.length)
     css +=
       `\n  /* ${tr('Eigene Hilfsvariablen')} */\n` + extra.map(([n, v]) => `  ${n}: ${v}${imp(n)};`).join('\n') + '\n';
@@ -229,8 +242,16 @@ function buildCss(noFx = false) {
     .forEach(g => {
       css += `\n  /* ${tr(g)} */\n` + groups[g].map(([n, v]) => `  ${n}: ${v}${imp(n)};`).join('\n') + '\n';
     });
-  if (!Object.keys(groups).length && !extra.length) css += `  /* ${tr('keine Variablen geändert')} */\n`;
+  if (lock.length)
+    css +=
+      `\n  /* ${tr('Festgeschriebene Werte des Standard-Themes')} (${bl}) */\n` +
+      lock.map(([n, v]) => `  ${n}: ${v}${imp(n)};`).join('\n') +
+      '\n';
+  if (!Object.keys(groups).length && !extra.length && !lock.length)
+    css += `  /* ${tr('keine Variablen geändert')} */\n`;
   css += '}\n';
+  if (lock.length && BASE_RULES && BASE_RULES[S.base])
+    css += `\n/* ${tr('Festgeschriebene Regeln des Standard-Themes')} (${bl}) */\n${BASE_RULES[S.base]}\n`;
   const ac = areaCss(false, $('#embedImg').checked);
   if (ac) css += `\n/* ${tr('Flächen & Bilder')} */\n` + ac + '\n';
   const on = OPTS.filter(o => isOn(o) && !(noFx && FX_VARIANTS.some(([id]) => id === o.id)));
@@ -239,6 +260,65 @@ function buildCss(noFx = false) {
       `\n/* ${tr('Stil-Optionen')} */\n` + on.map(o => `/* ${tr(o.l)} */\n${o.css(S.opts[o.id])}`).join('\n') + '\n';
   if (S.rules.trim()) css += `\n/* ${tr('Übernommene Regeln aus dem importierten Theme')} */\n` + S.rules.trim() + '\n';
   return css;
+}
+let BASE_RULES = null;
+let BASE_RULES_P = null;
+function cssBlocks(t) {
+  const out = new Map();
+  for (const m of t.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    const sel = m[1].trim();
+    if (/^(@|\d|from$|to$)/.test(sel) || /^:host\s*,/.test(sel)) continue;
+    const decl = new Map();
+    for (const d of m[2].split(';')) {
+      const i = d.indexOf(':');
+      if (i > 0) decl.set(d.slice(0, i).trim(), d.slice(i + 1).trim());
+    }
+    out.set(sel, new Map([...(out.get(sel) || []), ...decl]));
+  }
+  return out;
+}
+function pinRules(c) {
+  const main = cssBlocks(c.main),
+    bl = { dark: cssBlocks(c.dark), light: cssBlocks(c.light) };
+  const res = {};
+  for (const b of ['dark', 'light']) {
+    const own = bl[b],
+      oth = bl[b === 'dark' ? 'light' : 'dark'];
+    const sels = [...new Set([...own.keys(), ...oth.keys()])];
+    res[b] = sels
+      .map(sel => {
+        const a = own.get(sel) || new Map(),
+          o = oth.get(sel) || new Map();
+        const ms = main.get(sel);
+        const fix = new Map(),
+          soft = new Map();
+        for (const [k, v] of o) {
+          if (a.get(k) === v) continue;
+          if (a.has(k)) fix.set(k, a.get(k));
+          else {
+            const mv = ms?.get(k) ?? (k.startsWith('background') ? ms?.get('background') : undefined);
+            if (mv != null || k.startsWith('--') || k === 'color') fix.set(k, mv ?? 'inherit');
+          }
+        }
+        for (const [k, v] of a)
+          if (!o.has(k)) (ms?.has(k) || (k.startsWith('background') && ms?.has('background')) ? fix : soft).set(k, v);
+        const rule = (s, d) => (d.size ? `${s}{${[...d].map(([k, v]) => `${k}:${v}`).join(';')}}` : '');
+        return [rule(sel, fix), rule(sel.includes('::') ? sel : `:where(${sel})`, soft)].filter(Boolean).join('\n');
+      })
+      .filter(Boolean)
+      .join('\n');
+  }
+  return res;
+}
+function loadBaseRules() {
+  if (!BASE_RULES_P)
+    BASE_RULES_P = fetch('client/css.json')
+      .then(r => r.json())
+      .then(c => (BASE_RULES = pinRules(c)))
+      .catch(() => {
+        BASE_RULES_P = null;
+      });
+  return BASE_RULES_P;
 }
 function otherBase() {
   return S.base === 'dark' ? 'light' : 'dark';
@@ -299,6 +379,7 @@ function validate() {
   return !bad.length;
 }
 function renderExp() {
+  if (!BASE_RULES) loadBaseRules().then(() => BASE_RULES && renderExp());
   validate();
   const p = parseTheme(buildCss());
   $('#lintBox').innerHTML = lintHtml(lintTheme(p), 'Prüfung des Exports');
@@ -326,6 +407,7 @@ $('#fIdNew').onclick = () => {
 };
 $$('input[name=scope]').forEach(r => r.addEventListener('input', renderExp));
 $('#impAll').addEventListener('input', renderExp);
+$('#lockBase').addEventListener('input', renderExp);
 $('#embedImg').addEventListener('input', renderExp);
 $('#fxVariants').addEventListener('input', renderExp);
 fillMeta();
@@ -630,6 +712,7 @@ $('#dlZip').onclick = async () => {
     msg('Bitte zuerst die markierten Felder korrigieren.');
     return;
   }
+  await loadBaseRules();
   const id = metaVals().fId;
   const files = [{ name: `${id}/package.json`, data: buildPkg() }];
   const grp = tplGroup();
