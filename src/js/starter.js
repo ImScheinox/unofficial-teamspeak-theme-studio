@@ -236,8 +236,8 @@ const TPL_GROUPS = [
   [
     'cyberpunk',
     [
-      ['cyberpunk-neon', 'Neon'],
-      ['cyberpunk-2077', '2077']
+      ['cyberpunk-2077', '2077'],
+      ['cyberpunk-neon', 'Neon']
     ]
   ],
   [
