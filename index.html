@@ -2764,7 +2764,7 @@ const OPTS = [
     /* The client insets the channel background by half the spacing, but its highlight and outline (e.g. the red
        ring of a full channel) by a fixed amount that only fits the default; outside hover they would not match */
     css: v =>
-      `html:root,html ::before,html ::after{--channel-spacing:${v}px!important}\n.ts-server-tree-item-leaf.channel .tsv-item-highlight,.ts-server-tree-item-leaf.channel .tsv-item-highlight-extra{top:calc(var(--channel-spacing)/2)!important;bottom:calc(var(--channel-spacing)/2)!important}`,
+      `html:root,html ::before,html ::after{--channel-spacing:${v}px!important}\n.ts-server-tree-item-leaf.channel .tsv-item-highlight,.ts-server-tree-item-leaf.channel .tsv-item-highlight-extra,.ts-server-tree-item-leaf.channel .ts-server-tree-item-background-image,.ts-server-tree-item-leaf.channel .ts-server-tree-item-background-image-full,.ts-server-tree-item-leaf.channel .ts-server-tree-item-background-no-image{top:calc(var(--channel-spacing)/2)!important;bottom:calc(var(--channel-spacing)/2)!important}`,
     m: () => ''
   },
   /* Row heights are set on the root: the client reads these two variables there to lay out its virtual list */
