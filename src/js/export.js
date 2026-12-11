@@ -470,8 +470,8 @@ $('#dlZip').onclick = async () => {
   if (!$('#embedImg').checked)
     for (const a of AREAS) {
       const st = S.areas[a.id];
-      if (st?.mode === 'img' && S.imgs[st.img]) {
-        const im = S.imgs[st.img];
+      const im = st?.mode === 'img' && S.imgs[st.img];
+      if (im && !files.some(f => f.name === `${id}/${im.file}`)) {
         const bin = atob(im.data.split(',')[1]);
         const u = new Uint8Array(bin.length);
         for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
