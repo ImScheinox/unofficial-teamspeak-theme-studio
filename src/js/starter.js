@@ -232,16 +232,50 @@ const TEMPLATES = [
   ['teamspeak-3', 'teamspeak.3', 'teamspeak.classic', '#F0F0F0', '#1E70B0', '#1C3F6E'],
   ['liquid-glass', 'liquid.glass', 'liquid.glass', '#101432', '#0A84FF', '#BF5AF2']
 ];
-async function loadTemplate(id) {
-  try {
+const TPL_GROUPS = [
+  [
+    'cyberpunk',
+    [
+      ['cyberpunk-neon', 'Neon'],
+      ['cyberpunk-2077', '2077']
+    ]
+  ],
+  [
+    'league',
+    [
+      ['league-gold', 'Gold'],
+      ['league-graffiti', 'Graffiti']
+    ]
+  ],
+  [
+    'minecraft',
+    [
+      ['minecraft-grass', 'Grass'],
+      ['minecraft-wood', 'Wood']
+    ]
+  ]
+];
+const TPL_CACHE = {};
+async function tplText(id) {
+  if (!TPL_CACHE[id]) {
     const r = await fetch(`templates/${id}.json`);
     if (!r.ok) throw new Error(r.status);
-    const t = await r.text();
+    TPL_CACHE[id] = await r.text();
+  }
+  return TPL_CACHE[id];
+}
+const tplGroup = () => S.tpl && S.tpl.sig === stateJ() && S.tpl.group && TPL_GROUPS.find(g => g[0] === S.tpl.group);
+async function loadTemplate(id) {
+  try {
+    const t = await tplText(id);
     snapshot();
     restore(t);
     const tp = TEMPLATES.find(x => x[0] === id);
+    const grp = TPL_GROUPS.find(g => g[1].some(x => x[0] === id));
     /* remember the loaded template so the automatic export keeps its name until something is changed */
-    S.tpl = { name: tp[1], id: tp[2], sig: stateJ(), variants: JSON.parse(t).variants || null };
+    S.tpl = grp
+      ? { name: grp[0], id: grp[0], sig: stateJ(), group: grp[0], member: id }
+      : { name: tp[1], id: tp[2], sig: stateJ(), variants: JSON.parse(t).variants || null };
     save();
   } catch (e) {
     msg2('Vorlage konnte nicht geladen werden.');
