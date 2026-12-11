@@ -265,18 +265,62 @@ async function tplText(id) {
   return TPL_CACHE[id];
 }
 const tplGroup = () => S.tpl && S.tpl.sig === stateJ() && S.tpl.group && TPL_GROUPS.find(g => g[0] === S.tpl.group);
-async function loadTemplate(id) {
+function tplCards() {
+  const seen = new Set();
+  return TEMPLATES.flatMap(t => {
+    const g = TPL_GROUPS.find(x => x[1].some(m => m[0] === t[0]));
+    if (!g) return [[t[0], t[1], t.slice(3)]];
+    if (seen.has(g[0])) return [];
+    seen.add(g[0]);
+    const f = TEMPLATES.find(x => x[0] === g[1][0][0]);
+    return [[f[0], g[0], f.slice(3), [g[0], ...g[1].map(m => m[0])].join(' ')]];
+  });
+}
+function renderTplSub() {
+  const box = $('#tplSub');
+  if (!box) return;
+  const tp = S.tpl;
+  const grp = tp && tp.group && TPL_GROUPS.find(g => g[0] === tp.group);
+  const tv = tp && !grp && tp.variants;
+  const items = grp
+    ? grp[1].map(([tid, lab]) => [tid, '', lab, tid === tp.member])
+    : tv
+      ? [[tp.src, '', tv.main, !tp.variant], ...tv.list.map(v => [tp.src, v.id, v.name, tp.variant === v.id])]
+      : [];
+  const card = grp ? grp[1][0][0] : tv ? tp.src : null;
+  $$('#starterBox .presets:not(.tplSub) [data-tpl]').forEach(b => b.classList.toggle('on', b.dataset.tpl === card));
+  box.hidden = !items.length;
+  box.innerHTML =
+    (items.length ? `<span>${esc(tp.name)}</span>` : '') +
+    items
+      .map(
+        ([tid, vid, lab, on]) =>
+          `<button data-tpl="${tid}"${vid ? ` data-tv="${vid}"` : ''} class="${on ? 'on' : ''}" title="Variante laden">${esc(lab)}</button>`
+      )
+      .join('');
+}
+async function loadTemplate(id, vid) {
   try {
     const t = await tplText(id);
+    const tj = JSON.parse(t);
+    const v = vid && tj.variants && tj.variants.list.find(x => x.id === vid);
     snapshot();
-    restore(t);
+    restore(v ? JSON.stringify({ ...tj, ov: { ...tj.ov, ...v.ov }, rules: `${tj.rules || ''}\n\n${v.rules}` }) : t);
     const tp = TEMPLATES.find(x => x[0] === id);
     const grp = TPL_GROUPS.find(g => g[1].some(x => x[0] === id));
     /* remember the loaded template so the automatic export keeps its name until something is changed */
-    const tj = JSON.parse(t);
     S.tpl = grp
       ? { name: grp[0], id: grp[0], sig: stateJ(), group: grp[0], member: id, author: tj.author || null }
-      : { name: tp[1], id: tp[2], sig: stateJ(), variants: tj.variants || null, author: tj.author || null };
+      : {
+          name: tp[1],
+          id: tp[2],
+          sig: stateJ(),
+          src: id,
+          variants: tj.variants || null,
+          variant: v ? v.id : null,
+          author: tj.author || null
+        };
+    renderTplSub();
     save();
   } catch (e) {
     msg2('Vorlage konnte nicht geladen werden.');
@@ -384,13 +428,14 @@ function renderStarter(onlyResult) {
         .map(c => `<b style="background:${c}"></b>`)
         .join('')}</i>${esc(s[0])}</button>`
   ).join('')}<button data-sg="dice" title="Zufällige, gut lesbare Kombination">🎲 Würfeln</button></div>
-  <p class="gh">Vorlagen</p><div class="presets">${TEMPLATES.map(
-    t =>
-      `<button data-tpl="${t[0]}" title="Komplettes Theme mit Texturen laden"><i>${t
-        .slice(3)
-        .map(c => `<b style="background:${c}"></b>`)
-        .join('')}</i>${esc(t[1])}</button>`
-  ).join('')}</div>
+  <p class="gh">Vorlagen</p><div class="presets">${tplCards()
+    .map(
+      ([id, lab, sw, al]) =>
+        `<button data-tpl="${id}"${al ? ` data-alias="${al}"` : ''} title="Komplettes Theme mit Texturen laden"><i>${sw
+          .map(c => `<b style="background:${c}"></b>`)
+          .join('')}</i>${esc(lab)}</button>`
+    )
+    .join('')}</div><div class="presets tplSub" id="tplSub" hidden></div>
   <div id="stNotes"></div><p class="gh">Daraus abgeleitet</p><div class="stRes" id="stRes"></div>
   <p class="note">Passt fast? Unter „Alle Grundfarben“ kannst du jede der 14 Farben einzeln nachjustieren. Die drei Farben hier bleiben dabei Ausgangspunkt.</p><button class="btn" id="stMore">Mehr einstellen</button>`;
   } else
@@ -413,6 +458,7 @@ function renderStarter(onlyResult) {
     const hx = roleHex(r);
     return `<span title="${esc(r.l)}: ${hx.toUpperCase()}"><b style="background:${hx}"></b>${esc(r.l)}</span>`;
   }).join('');
+  renderTplSub();
 }
 let seedDrag = false;
 $('#p-simple').addEventListener('input', e => {
@@ -457,7 +503,7 @@ $('#p-simple').addEventListener('click', e => {
   }
   const tp = e.target.closest('[data-tpl]');
   if (tp) {
-    loadTemplate(tp.dataset.tpl);
+    loadTemplate(tp.dataset.tpl, tp.dataset.tv);
     return;
   }
   const sg = e.target.closest('[data-sg]');

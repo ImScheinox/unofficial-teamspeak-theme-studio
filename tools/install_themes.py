@@ -1,6 +1,6 @@
 """Exports templates from the local studio and installs them into the TeamSpeak client.
 Each theme folder is replaced, so it always matches the current state of the repo.
-Usage: python3 tools/install_themes.py [--only league-gold minecraft-grass] [--target <extensions folder>] [--list]"""
+Usage: python3 tools/install_themes.py [--only league splatoon] [--target <extensions folder>] [--list]"""
 import argparse,asyncio,io,os,shutil,sys,zipfile
 sys.path.insert(0,os.path.dirname(__file__))
 from _server import serve,launch_args
@@ -46,9 +46,11 @@ async def main():
         if a.list:
             print('\n'.join(ids));await b.close();return
         if a.only:
-            unknown=[i for i in a.only if i not in ids]
+            alias=await pg.eval_on_selector_all('[data-alias]','els=>Object.fromEntries(els.flatMap(e=>e.dataset.alias.split(" ").map(k=>[k,e.dataset.tpl])))')
+            want=[alias.get(i,i) for i in a.only]
+            unknown=[i for i,w in zip(a.only,want) if w not in ids]
             if unknown:sys.exit(f'unknown template id: {", ".join(unknown)}\navailable: {", ".join(ids)}')
-            ids=[i for i in ids if i in a.only]
+            ids=[i for i in ids if i in want]
         for t in ids:
             await pg.evaluate('id=>document.querySelector(`[data-tpl="${id}"]`).click()',t);await pg.wait_for_timeout(1200)
             async with pg.expect_download() as dl:await pg.click('#toExport')
