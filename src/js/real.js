@@ -276,6 +276,14 @@ function rApplyNow() {
   if (rt !== R.rt) {
     R.rt = rt;
     R.root.getElementById('rt').textContent = rt;
+    const ft = ((S.rules || '').match(/@font-face\s*\{[^}]*\}/g) || []).join('\n');
+    let fs = document.getElementById('rt-fonts');
+    if (!fs && ft) {
+      fs = document.createElement('style');
+      fs.id = 'rt-fonts';
+      document.head.appendChild(fs);
+    }
+    if (fs && fs.textContent !== ft) fs.textContent = ft;
   }
   cancelAnimationFrame(R.cf);
   R.cf = requestAnimationFrame(() => {

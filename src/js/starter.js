@@ -226,7 +226,9 @@ const TEMPLATES = [
   ['steam', 'steam', 'steam', '#1B2838', '#66C0F4', '#527A12'],
   ['factorio', 'factorio', 'factorio', '#313031', '#FF9F1B', '#8E8E8E'],
   ['hades', 'hades', 'hades', '#160B0C', '#E3B25C', '#B8261C'],
-  ['splatoon', 'splatoon', 'splatoon', '#1C1626', '#FF4FA0', '#E4FF3D'],
+  ['splatoon-1', 'splatoon.1', 'splatoon.one', '#1B1824', '#FF8A1F', '#3D5BFF'],
+  ['splatoon-2', 'splatoon.2', 'splatoon.two', '#1B1824', '#FF3AA8', '#B6F000'],
+  ['splatoon-3', 'splatoon.3', 'splatoon.three', '#1B1824', '#F5E600', '#7A2CFF'],
   ['counter-strike-2', 'counter-strike.2', 'counterstrike', '#14181E', '#DE9B35', '#5D79AE'],
   ['windows-xp', 'windows.xp', 'windowsxp', '#ECE9D8', '#0054E3', '#3C9B3C'],
   ['teamspeak-3', 'teamspeak.3', 'teamspeak.classic', '#F0F0F0', '#1E70B0', '#1C3F6E']
