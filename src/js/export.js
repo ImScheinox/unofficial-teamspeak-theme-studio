@@ -83,7 +83,8 @@ function themeName(n) {
    combination. Variant files only import the main file and add the effect, the main file has none. */
 const FX_VARIANTS = [
   ['snow', 'Snow'],
-  ['bounce', 'Logo']
+  ['bounce', 'Logo'],
+  ['calmBg', 'Calm']
 ];
 const fxOn = () => FX_VARIANTS.filter(([id]) => isOn(OPTS.find(o => o.id === id)));
 const fxSplit = () => !!$('#fxVariants')?.checked && fxOn().length > 0;
@@ -105,12 +106,19 @@ function pkgThemes() {
   const out = [];
   for (const b of bases)
     for (const set of sets) {
-      const tag = b ? ` (${lab(b)})` : '',
-        sfx = set.length ? ' · ' + set.map(f => f[1]).join(' + ') : '';
+      const tag = b ? ` (${lab(b)})` : '';
+      let sfx = set.length ? ' · ' + set.map(f => f[1]).join(' + ') : '';
       const file = ['theme', b, ...set.map(f => f[1].toLowerCase())].filter(Boolean).join('-') + '.css';
       const main = ['theme', b].filter(Boolean).join('-') + '.css';
+      /* the client shows at most 30 characters: when a variant name gets longer, the automatic
+         "Theme-Studio " prefix goes first, then the effect list gets tighter, the name is cut last */
+      let base = nm;
+      if (set.length && (base + tag + sfx).length > 30) {
+        base = base.replace(/^Theme-Studio\s+/, '');
+        if ((base + tag + sfx).length > 30) sfx = ' · ' + set.map(f => f[1]).join('+');
+      }
       out.push({
-        name: themeName(nm.slice(0, 30 - tag.length - sfx.length).trimEnd() + tag + sfx),
+        name: themeName(base.slice(0, 30 - tag.length - sfx.length).trimEnd() + tag + sfx),
         source: file,
         css: set.length
           ? () =>

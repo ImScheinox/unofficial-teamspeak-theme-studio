@@ -229,7 +229,8 @@ const TEMPLATES = [
   ['splatoon', 'splatoon', 'splatoon', '#1B1824', '#FF8A1F', '#3D5BFF'],
   ['counter-strike-2', 'counter-strike.2', 'counterstrike', '#14181E', '#DE9B35', '#5D79AE'],
   ['windows-xp', 'windows.xp', 'windowsxp', '#ECE9D8', '#0054E3', '#3C9B3C'],
-  ['teamspeak-3', 'teamspeak.3', 'teamspeak.classic', '#F0F0F0', '#1E70B0', '#1C3F6E']
+  ['teamspeak-3', 'teamspeak.3', 'teamspeak.classic', '#F0F0F0', '#1E70B0', '#1C3F6E'],
+  ['liquid-glass', 'liquid.glass', 'liquid.glass', '#101432', '#0A84FF', '#BF5AF2']
 ];
 async function loadTemplate(id) {
   try {

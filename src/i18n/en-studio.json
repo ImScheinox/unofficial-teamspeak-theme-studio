@@ -763,6 +763,8 @@
  "Geschwindigkeit": "Speed",
  "Flockengröße": "Flake size",
  "Schwebender Schriftzug": "Floating logo text",
+ "Ruhiger Hintergrund": "Calm background",
+ "Ersetzt den Fensterhintergrund durch einen ruhigen dunklen Verlauf mit einem sanften Schimmer in der Akzentfarbe. Gedacht für dunkle Themes mit durchscheinenden Flächen wie liquid.glass; bei deckenden Flächen ist davon kaum etwas zu sehen.": "Replaces the window background with a calm dark gradient and a soft glow in the accent colour. Meant for dark themes with see-through surfaces such as liquid.glass; with opaque surfaces you will hardly see it.",
  "Ein Schriftzug gleitet wie ein alter DVD-Bildschirmschoner durch den Client, prallt an den Rändern ab und wechselt dabei die Farbe. Klicks gehen hindurch.": "A text logo glides through the client like an old DVD screensaver, bounces off the edges and changes colour. Clicks pass through.",
  "Text": "Text",
  "Anzahl": "Count",
@@ -783,5 +785,5 @@
  "Gegenüber dem Original-Theme. Mit ↺ setzt du einzelne Einträge zurück.": "Compared with the original theme. Use ↺ to reset single entries.",
  "Typografie (Größen & Gewichte)": "Typography (sizes & weights)",
  "Abstände, Höhen & Radien": "Spacing, heights & radii",
- "Varianten mit und ohne Effekte erzeugen (Schnee, schwebender Schriftzug): im Client lassen sich die Effekte dann über die Theme-Auswahl ein- und ausschalten": "Create variants with and without effects (snowfall, floating logo text): in the client you can then switch the effects on and off by picking a theme"
+ "Varianten mit und ohne Effekte erzeugen (Schnee, schwebender Schriftzug, ruhiger Hintergrund): im Client lassen sich die Effekte dann über die Theme-Auswahl ein- und ausschalten": "Create variants with and without effects (snowfall, floating logo text, calm background): in the client you can then switch the effects on and off by picking a theme"
 }

@@ -650,7 +650,10 @@ const OPTS = [
     l: 'Abstand zwischen Channels und Spacern',
     d: 'Lücke zwischen den Channel- und Spacer-Zeilen im Server-Baum. 0 px lässt die Zeilen direkt aneinanderstoßen. Standard im Client: 14 px (--channel-spacing).',
     range: [0, 40, 1, 14, 'px'],
-    css: v => `html:root,html ::before,html ::after{--channel-spacing:${v}px!important}`,
+    /* The client insets the channel background by half the spacing, but its highlight and outline (e.g. the red
+       ring of a full channel) by a fixed amount that only fits the default; outside hover they would not match */
+    css: v =>
+      `html:root,html ::before,html ::after{--channel-spacing:${v}px!important}\n.ts-server-tree-item-leaf.channel .tsv-item-highlight,.ts-server-tree-item-leaf.channel .tsv-item-highlight-extra{top:calc(var(--channel-spacing)/2)!important;bottom:calc(var(--channel-spacing)/2)!important}`,
     m: () => ''
   },
   /* Row heights are set on the root: the client reads these two variables there to lay out its virtual list */
@@ -829,6 +832,16 @@ const OPTS = [
       ['speed', 'Geschwindigkeit', 1, 10, 1, 4, '']
     ],
     css: v => fxBounceCss(v),
+    m: () => ''
+  },
+  {
+    id: 'calmBg',
+    g: 'Effekte',
+    l: 'Ruhiger Hintergrund',
+    d: 'Ersetzt den Fensterhintergrund durch einen ruhigen dunklen Verlauf mit einem sanften Schimmer in der Akzentfarbe. Gedacht für dunkle Themes mit durchscheinenden Flächen wie liquid.glass; bei deckenden Flächen ist davon kaum etwas zu sehen.',
+    /* "html" in front so it also wins over a backdrop a template sets on .tsv-window in its own rules */
+    css: () =>
+      `html .tsv-window{background:radial-gradient(90% 70% at 20% 0%,color-mix(in srgb,var(--tsv-tint) 20%,transparent),transparent 70%),linear-gradient(170deg,color-mix(in srgb,var(--tsv-tint) 9%,#0B0D1C) 0%,#08091A 100%)!important}`,
     m: () => ''
   }
 ];
