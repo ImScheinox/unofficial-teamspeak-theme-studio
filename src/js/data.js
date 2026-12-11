@@ -769,5 +769,131 @@ const OPTS = [
     css: () =>
       `.ts-chat-message-attachment-myts-file-background{display:none}\n.ts-chat-message-attachment .ts-chat-message-attachment-inner .ts-chat-message-attachment-image .display{width:100%;height:100%}`,
     m: () => ''
+  },
+  {
+    id: 'snow',
+    g: 'Effekte',
+    l: 'Schneefall',
+    d: 'Animierte Schneeflocken in drei Tiefen über dem ganzen Client. Sie liegen über allem, Klicks gehen hindurch. Nutzt body::before sowie #app::before und #app::after.',
+    params: [
+      ['amount', 'Menge', 10, 100, 5, 50, '%'],
+      ['speed', 'Geschwindigkeit', 1, 10, 1, 4, ''],
+      ['size', 'Flockengröße', 50, 200, 10, 100, '%']
+    ],
+    css: v => fxSnowCss(v),
+    m: () => ''
+  },
+  {
+    id: 'bounce',
+    g: 'Effekte',
+    l: 'Schwebender Schriftzug',
+    d: 'Ein Schriftzug gleitet wie ein alter DVD-Bildschirmschoner durch den Client, prallt an den Rändern ab und wechselt dabei die Farbe. Klicks gehen hindurch.',
+    params: [
+      ['text', 'Text', 'text', 'THEME'],
+      ['count', 'Anzahl', 1, 3, 1, 1, ''],
+      ['size', 'Größe', 50, 300, 10, 100, '%'],
+      ['speed', 'Geschwindigkeit', 1, 10, 1, 4, '']
+    ],
+    css: v => fxBounceCss(v),
+    m: () => ''
   }
 ];
+
+/* ===== Animated overlay effects (pure CSS, so they work in the exported theme) ===== */
+function fxVal(id, v, k) {
+  const o = OPTS.find(x => x.id === id),
+    p = o.params.find(x => x[0] === k);
+  const raw = v && typeof v === 'object' && v[k] != null ? v[k] : p[2] === 'text' ? p[3] : p[5];
+  if (p[2] === 'text') return String(raw);
+  return Math.min(p[3], Math.max(p[2], +raw || p[5]));
+}
+function fxRand(seed) {
+  return () => {
+    seed |= 0;
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+/* One seamless snow tile: flakes near an edge are drawn again on the opposite side */
+function fxSnowTile(size, count, rMin, rMax, alpha, seed) {
+  const rnd = fxRand(seed);
+  let c = '';
+  for (let i = 0; i < count; i++) {
+    const x = rnd() * size,
+      y = rnd() * size,
+      r = rMin + rnd() * (rMax - rMin),
+      a = (alpha * (0.6 + rnd() * 0.4)).toFixed(2);
+    for (const dx of [-size, 0, size])
+      for (const dy of [-size, 0, size]) {
+        const cx = x + dx,
+          cy = y + dy;
+        if (cx + r * 2 < 0 || cx - r * 2 > size || cy + r * 2 < 0 || cy - r * 2 > size) continue;
+        c += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${(r * 2).toFixed(2)}" fill="url(#f)" opacity="${a}"/>`;
+      }
+  }
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}"><defs><radialGradient id="f"><stop offset=".35" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>${c}</svg>`;
+  return (
+    'data:image/svg+xml,' +
+    encodeURIComponent(svg)
+      .replace(/%20/g, ' ')
+      .replace(/%3D/g, '=')
+      .replace(/%3A/g, ':')
+      .replace(/%2F/g, '/')
+      .replace(/%22/g, "'")
+  );
+}
+function fxSnowCss(v) {
+  const amount = fxVal('snow', v, 'amount') / 100,
+    speed = fxVal('snow', v, 'speed'),
+    sz = fxVal('snow', v, 'size') / 100;
+  /* far, middle, near: bigger tiles move further per loop, so nearer flakes fall faster */
+  const L = [
+    [256, 34, 0.7, 1.3, 0.55, 11],
+    [384, 22, 1.3, 2.1, 0.75, 23],
+    [512, 10, 2.1, 3.4, 0.95, 37]
+  ];
+  const urls = L.map(([t, n, a, b, al, seed]) =>
+    fxSnowTile(t, Math.max(1, Math.round(n * amount)), a * sz, b * sz, al, seed)
+  );
+  /* Each depth is its own layer that is moved as a whole (transform), so the graphics card
+     shifts a finished image instead of the client repainting the whole window every frame.
+     Every layer moves exactly one tile per loop, which makes the loop seamless. */
+  const els = ['body::before', '#app::before', '#app::after'];
+  const pxs = [0.45, 0.7, 1].map(f => (12 + 14 * speed) * f);
+  /* the moving layers reach below the window edge; the window itself must never scroll */
+  let css =
+    'html,body{overflow:hidden}\n' +
+    L.map(
+      ([t], i) => `@keyframes tsStudioSnow${i}{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,${t}px,0)}}`
+    ).join('\n');
+  L.forEach(([t], i) => {
+    css += `\n${els[i]}{content:"";position:absolute;left:0;top:-${t}px;width:100%;height:calc(100% + ${t}px);z-index:2147483000;pointer-events:none;background:url("${urls[i]}") 0 0/${t}px ${t}px repeat;will-change:transform;animation:tsStudioSnow${i} ${(t / pxs[i]).toFixed(2)}s linear infinite}`;
+  });
+  return css;
+}
+function fxBounceCss(v) {
+  const text =
+      fxVal('bounce', v, 'text')
+        .replace(/[\\"\n\r]/g, '')
+        .slice(0, 24) || 'THEME',
+    count = fxVal('bounce', v, 'count'),
+    size = fxVal('bounce', v, 'size') / 100,
+    speed = fxVal('bounce', v, 'speed');
+  const px = 20 + 22 * speed; /* pixels per second on a 1920 x 1080 window */
+  const els = ['body::after', 'html::before', 'html::after'].slice(0, count);
+  let css = `@keyframes tsStudioBounceX{from{translate:0 0}to{translate:calc(100vw - 100%) 0}}
+@keyframes tsStudioBounceY{from{transform:translateY(0)}to{transform:translateY(calc(100vh - 100%))}}
+@keyframes tsStudioBounceHue{from{filter:hue-rotate(0deg)}to{filter:hue-rotate(360deg)}}
+${els.join(',')}{content:"${text}";position:absolute;left:0;top:0;z-index:2147483001;pointer-events:none;box-sizing:border-box;width:max-content;white-space:nowrap;padding:.12em .45em;border:.12em solid currentColor;border-radius:.35em;color:var(--tsv-tint);font:italic 800 ${Math.round(34 * size)}px/1.1 var(--tsv-font-family,sans-serif);letter-spacing:.04em;text-shadow:0 0 .3em color-mix(in srgb,currentColor 45%,transparent)}`;
+  els.forEach((e, i) => {
+    /* slightly different paths per copy; colour steps exactly when a side wall is hit */
+    const tx = ((1920 - 220 * size) / px) * (1 + i * 0.17),
+      ty = ((1080 - 60 * size) / px) * (1 + i * 0.11),
+      dl = -(i * tx * 0.61).toFixed(2);
+    css += `
+${e}{animation:tsStudioBounceX ${tx.toFixed(2)}s linear ${dl}s infinite alternate,tsStudioBounceY ${ty.toFixed(2)}s linear ${dl}s infinite alternate,tsStudioBounceHue ${(tx * 6).toFixed(2)}s steps(6,end) ${dl}s infinite}`;
+  });
+  return css;
+}

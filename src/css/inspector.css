@@ -249,6 +249,18 @@
   flex: 1;
   accent-color: var(--ptr);
 }
+.opt .prm .pl {
+  flex: 0 0 104px;
+  color: var(--sub);
+}
+.opt .prm .pv {
+  flex: 0 0 44px;
+  text-align: right;
+}
+.opt .prm input[type='text'] {
+  flex: 1;
+  min-width: 0;
+}
 .xrow {
   border: 1px solid var(--line);
   border-radius: 8px;

@@ -107,6 +107,11 @@ function onXClick(e) {
   p.addEventListener('change', onXChange);
   p.addEventListener('click', onXClick);
 });
+function fxDefaults(o, cur) {
+  const d = {};
+  o.params.forEach(([k, , mn, mx, , df]) => (d[k] = mn === 'text' ? mx : df));
+  return { ...d, ...(cur && typeof cur === 'object' ? cur : {}) };
+}
 function renderOpts() {
   const OG = [
     'Chat',
@@ -116,6 +121,7 @@ function renderOpts() {
     'Menüs & Symbole',
     'Form & Ecken',
     'Bewegung',
+    'Effekte',
     'Sonstiges'
   ];
   $('#optList').innerHTML = OG.map(g => {
@@ -128,7 +134,17 @@ function renderOpts() {
         .map(o => {
           const on = isOn(o);
           const val = S.opts[o.id];
-          return `<div class="opt${on ? ' on' : ''}" data-o="${o.id}"><label><input type="checkbox" data-oa="tog" ${o.range ? (on ? 'checked' : '') : val ? 'checked' : ''}>${esc(o.l)}</label><p>${esc(o.d)}</p>${o.range ? `<div class="rng"><input type="range" data-oa="rng" min="${o.range[0]}" max="${o.range[1]}" step="${o.range[2]}" value="${val ?? o.range[3]}" aria-label="${esc(o.l)}"><span>${val ?? o.range[3]} ${o.range[4]}</span></div>` : ''}</div>`;
+          const prm = o.params
+            ? o.params
+                .map(([k, l, mn, mx, st, df, u]) => {
+                  const pv = val && typeof val === 'object' && val[k] != null ? val[k] : mn === 'text' ? mx : df;
+                  return mn === 'text'
+                    ? `<div class="rng prm"><span class="pl">${esc(l)}</span><input type="text" data-oa="prm" data-k="${k}" value="${esc(pv)}" maxlength="24" spellcheck="false" aria-label="${esc(l)}"></div>`
+                    : `<div class="rng prm"><span class="pl">${esc(l)}</span><input type="range" data-oa="prm" data-k="${k}" min="${mn}" max="${mx}" step="${st}" value="${pv}" aria-label="${esc(l)}"><span class="pv">${pv}${u ? ' ' + u : ''}</span></div>`;
+                })
+                .join('')
+            : '';
+          return `<div class="opt${on ? ' on' : ''}" data-o="${o.id}"><label><input type="checkbox" data-oa="tog" ${o.range ? (on ? 'checked' : '') : val ? 'checked' : ''}>${esc(o.l)}</label><p>${esc(o.d)}</p>${o.range ? `<div class="rng"><input type="range" data-oa="rng" min="${o.range[0]}" max="${o.range[1]}" step="${o.range[2]}" value="${val ?? o.range[3]}" aria-label="${esc(o.l)}"><span>${val ?? o.range[3]} ${o.range[4]}</span></div>` : ''}${prm}</div>`;
         })
         .join('') +
       '</details>'
@@ -149,6 +165,7 @@ $('#optList').addEventListener('input', e => {
             ? o.range[1] / 2
             : Math.min(o.range[1], Math.max(o.range[0], o.id === 'flatScroll' ? 5 : o.range[3] * 2))
         : null;
+    else if (o.params) S.opts[o.id] = e.target.checked ? fxDefaults(o, S.opts[o.id]) : null;
     else S.opts[o.id] = e.target.checked || null;
     applyAll();
     const g = box.closest('details');
@@ -158,6 +175,20 @@ $('#optList').addEventListener('input', e => {
       [...$$('#optList details')]
         .find(d => d.querySelector('summary').textContent.split(' ')[0] === st.split(' ')[0])
         ?.setAttribute('open', '');
+  } else if (e.target.dataset.oa === 'prm') {
+    if (pickStart !== o.id) {
+      snapshot();
+      pickStart = o.id;
+    }
+    const k = e.target.dataset.k,
+      p = o.params.find(x => x[0] === k);
+    /* adjusting a setting switches the effect on */
+    S.opts[o.id] = { ...fxDefaults(o, S.opts[o.id]), [k]: p[2] === 'text' ? e.target.value : +e.target.value };
+    if (p[2] !== 'text')
+      box.querySelector(`[data-k="${k}"] + .pv`).textContent = e.target.value + (p[6] ? ' ' + p[6] : '');
+    box.classList.add('on');
+    box.querySelector('[data-oa=tog]').checked = true;
+    applyAll();
   } else if (e.target.dataset.oa === 'rng') {
     if (pickStart !== o.id) {
       snapshot();
