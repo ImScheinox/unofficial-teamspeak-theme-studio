@@ -25,8 +25,6 @@ An unofficial, browser-based theme editor for TeamSpeak 6. The preview is a repl
 2. Unzip it to `%APPDATA%\TeamSpeak\Default\extensions\` (Windows).
 3. In the client, enable "User theme" under **Settings → Appearance** and select the theme.
 
-To install all templates from your local copy at once, for example while working on them, run `python3 tools/install_themes.py`. It exports every template, replaces its folder in the TeamSpeak extensions folder and leaves other themes alone. The folder is detected on Windows, Linux and macOS; `--target` sets it by hand. `--only league-gold minecraft-grass` installs single templates, `--list` shows their ids. Needs Playwright (see below). Restart TeamSpeak afterwards.
-
 ### Repository layout
 
 | Path | Content |
@@ -55,6 +53,8 @@ Then test `index.html` locally, for example with `python3 -m http.server` and op
 Code in `src/js/` and `src/css/` is formatted with [Prettier](https://prettier.io) (settings in `.prettierrc.json`). Before committing, run `npx prettier --write src` (needs Node.js; only for development, the build itself does not need it).
 
 On every push to `main` and every pull request, a GitHub Action (`.github/workflows/check.yml`) checks that the JSON files are valid, the code is formatted, `index.html` matches the build from `src/`, the script parses and `smoke_test.py` passes.
+
+To install all templates from your local copy into TeamSpeak at once while working on them, run `python3 tools/install_themes.py`. This is only a development tool; to use a theme, the export from the studio is enough (see "Installing a theme"). The script exports every template, replaces its folder in the TeamSpeak extensions folder and leaves other themes alone. Changes you made by hand to a theme folder with the same id are lost. The folder is detected on Windows, Linux and macOS; `--target` sets it by hand. `--only league-gold minecraft-grass` installs single templates, `--list` shows their ids. Needs Playwright (see below). Restart TeamSpeak afterwards.
 
 ### Re-capturing after a TeamSpeak update
 
@@ -111,8 +111,6 @@ Ein inoffizieller Theme-Editor für TeamSpeak 6 im Browser. Die Vorschau ist ein
 2. Die ZIP entpacken nach `%APPDATA%\TeamSpeak\Default\extensions\` (Windows).
 3. Im Client unter **Einstellungen → Erscheinungsbild** „Benutzer-Theme“ einschalten und das Theme wählen.
 
-Um alle Vorlagen aus der lokalen Kopie auf einmal zu installieren, etwa beim Arbeiten daran: `python3 tools/install_themes.py`. Das Skript exportiert jede Vorlage, ersetzt ihren Ordner im Extensions-Ordner von TeamSpeak und lässt andere Themes in Ruhe. Der Ordner wird unter Windows, Linux und macOS selbst gefunden, `--target` setzt ihn von Hand. `--only league-gold minecraft-grass` installiert einzelne Vorlagen, `--list` zeigt ihre IDs. Braucht Playwright (siehe unten). Danach TeamSpeak neu starten.
-
 ### Aufbau des Repos
 
 | Pfad | Inhalt |
@@ -141,6 +139,8 @@ Danach `index.html` lokal testen, zum Beispiel mit `python3 -m http.server` und 
 Der Code in `src/js/` und `src/css/` ist mit [Prettier](https://prettier.io) formatiert (Einstellungen in `.prettierrc.json`). Vor dem Commit `npx prettier --write src` ausführen (braucht Node.js; nur für die Entwicklung, der Build selbst braucht es nicht).
 
 Bei jedem Push auf `main` und jedem Pull Request prüft eine GitHub Action (`.github/workflows/check.yml`), dass die JSON-Dateien gültig sind, der Code formatiert ist, `index.html` zum Build aus `src/` passt, das Skript fehlerfrei geparst wird und `smoke_test.py` durchläuft.
+
+Um beim Arbeiten alle Vorlagen aus der lokalen Kopie auf einmal in TeamSpeak zu installieren: `python3 tools/install_themes.py`. Das ist nur ein Werkzeug für die Entwicklung; zum Benutzen eines Themes reicht der Export aus dem Studio (siehe „Theme im Client installieren“). Das Skript exportiert jede Vorlage, ersetzt ihren Ordner im Extensions-Ordner von TeamSpeak und lässt andere Themes in Ruhe. Was in einem Theme-Ordner mit derselben ID von Hand geändert wurde, geht dabei verloren. Der Ordner wird unter Windows, Linux und macOS selbst gefunden, `--target` setzt ihn von Hand. `--only league-gold minecraft-grass` installiert einzelne Vorlagen, `--list` zeigt ihre IDs. Braucht Playwright (siehe unten). Danach TeamSpeak neu starten.
 
 ### Nach einem TeamSpeak-Update neu aufnehmen
 
