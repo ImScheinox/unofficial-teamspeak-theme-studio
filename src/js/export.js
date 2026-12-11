@@ -118,7 +118,28 @@ function pkgThemes() {
           : () => (b ? buildCssFor(b, on.length > 0) : buildCss(on.length > 0))
       });
     }
+  const tv = S.tpl && S.tpl.sig === stateJ() && S.tpl.variants;
+  if (tv && bases.length === 1) {
+    const label = v => themeName(`${nm.slice(0, 27 - v.length).trimEnd()} · ${v}`);
+    out[0].name = label(tv.main);
+    tv.list.forEach(v =>
+      out.push({
+        name: label(v.name),
+        source: `theme-${v.id}.css`,
+        image: `preview-${v.id}.png`,
+        ov: v.ov,
+        css: () => variantCss(v, nm)
+      })
+    );
+  }
   return out;
+}
+function variantCss(v, nm) {
+  const impAll = $('#impAll').checked;
+  const vars = Object.entries(v.ov)
+    .map(([n, val]) => `  ${n}: ${val}${impAll || S.imp[n] ? ' !important' : ''};`)
+    .join('\n');
+  return `/* ${nm} · ${v.name} */\n@import "theme.css";\n\nhtml:root,\nhtml ::before,\nhtml ::after {\n${vars}\n}\n\n${v.rules}\n`;
 }
 function buildCss(noFx = false) {
   const m = metaVals(),
@@ -177,7 +198,12 @@ function buildCssFor(b, noFx = false) {
 }
 function buildPkg() {
   const m = metaVals();
-  const themes = pkgThemes().map(t => ({ name: t.name, source: t.source, image: 'preview.png', apiVersion: 1 }));
+  const themes = pkgThemes().map(t => ({
+    name: t.name,
+    source: t.source,
+    image: t.image || 'preview.png',
+    apiVersion: 1
+  }));
   return (
     JSON.stringify(
       {
@@ -487,20 +513,38 @@ const msg = t => {
   clearTimeout(msg.t);
   msg.t = setTimeout(() => ($('#expMsg').textContent = ''), 4000);
 };
+async function previewPng(extra) {
+  const keep = S.ov;
+  if (extra) {
+    S.ov = { ...keep, ...extra };
+    applyAll();
+  }
+  try {
+    drawPreview();
+    const png = await new Promise(r => $('#prevCanvas').toBlob(b => r(b), 'image/png'));
+    return new Uint8Array(await png.arrayBuffer());
+  } finally {
+    if (extra) {
+      S.ov = keep;
+      applyAll();
+      drawPreview();
+    }
+  }
+}
 $('#dlZip').onclick = async () => {
   if (!validate()) {
     msg('Bitte zuerst die markierten Felder korrigieren.');
     return;
   }
-  drawPreview();
   const id = metaVals().fId;
-  const png = await new Promise(r => $('#prevCanvas').toBlob(b => r(b), 'image/png'));
-  const pb = new Uint8Array(await png.arrayBuffer());
   const files = [
     { name: `${id}/package.json`, data: buildPkg() },
-    { name: `${id}/preview.png`, data: pb }
+    { name: `${id}/preview.png`, data: await previewPng() }
   ];
-  pkgThemes().forEach(t => files.push({ name: `${id}/${t.source}`, data: t.css() }));
+  for (const t of pkgThemes()) {
+    files.push({ name: `${id}/${t.source}`, data: t.css() });
+    if (t.image) files.push({ name: `${id}/${t.image}`, data: await previewPng(t.ov) });
+  }
   if (!$('#embedImg').checked)
     for (const a of AREAS) {
       const st = S.areas[a.id];
