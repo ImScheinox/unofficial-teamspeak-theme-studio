@@ -1,0 +1,64 @@
+name: Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: JSON files are valid
+        run: |
+          python3 -c "
+          import glob, json, sys
+          bad = 0
+          for f in sorted(glob.glob('templates/*.json') + glob.glob('src/**/*.json', recursive=True)):
+              try:
+                  json.load(open(f, encoding='utf-8'))
+              except Exception as e:
+                  print(f'::error file={f}::{e}')
+                  bad += 1
+          sys.exit(1 if bad else 0)
+          "
+
+      - name: Code is formatted with Prettier
+        run: npx --yes prettier@3 --check .
+
+      - name: index.html matches the build from src/
+        run: |
+          python3 tools/build.py
+          if ! git diff --quiet -- index.html; then
+            echo "::error file=index.html::index.html is not up to date. Run python3 tools/build.py and commit the result."
+            git diff --stat -- index.html
+            exit 1
+          fi
+
+      - name: Script in index.html parses
+        run: |
+          python3 -c "
+          s = open('index.html', encoding='utf-8').read()
+          i = s.index('<script>\n{')
+          j = s.index('</script>', i)
+          open('/tmp/studio.js', 'w', encoding='utf-8').write(s[i + 8:j])
+          "
+          node --check /tmp/studio.js
+
+      - name: Install Playwright
+        run: |
+          pip install playwright
+          python3 -m playwright install --with-deps chromium
+
+      - name: Smoke test
+        run: python3 tools/smoke_test.py

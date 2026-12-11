@@ -52,6 +52,8 @@ Then test `index.html` locally, for example with `python3 -m http.server` and op
 
 Code in `src/js/` and `src/css/` is formatted with [Prettier](https://prettier.io) (settings in `.prettierrc.json`). Before committing, run `npx prettier --write src` (needs Node.js; only for development, the build itself does not need it).
 
+On every push to `main` and every pull request, a GitHub Action (`.github/workflows/check.yml`) checks that the JSON files are valid, the code is formatted, `index.html` matches the build from `src/`, the script parses and `smoke_test.py` passes.
+
 ### Re-capturing after a TeamSpeak update
 
 If TeamSpeak changes its interface, the replica is re-captured from your own client.
@@ -133,6 +135,8 @@ python3 tools/build.py
 Danach `index.html` lokal testen, zum Beispiel mit `python3 -m http.server` und http://localhost:8000 öffnen. Direktes Öffnen per Doppelklick funktioniert nicht, weil der Browser dann die Client-Dateien nicht laden darf.
 
 Der Code in `src/js/` und `src/css/` ist mit [Prettier](https://prettier.io) formatiert (Einstellungen in `.prettierrc.json`). Vor dem Commit `npx prettier --write src` ausführen (braucht Node.js; nur für die Entwicklung, der Build selbst braucht es nicht).
+
+Bei jedem Push auf `main` und jedem Pull Request prüft eine GitHub Action (`.github/workflows/check.yml`), dass die JSON-Dateien gültig sind, der Code formatiert ist, `index.html` zum Build aus `src/` passt, das Skript fehlerfrei geparst wird und `smoke_test.py` durchläuft.
 
 ### Nach einem TeamSpeak-Update neu aufnehmen
 
