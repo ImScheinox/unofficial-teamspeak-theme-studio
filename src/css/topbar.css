@@ -129,9 +129,26 @@
   outline-offset: 2px;
 }
 .count {
+  font: inherit;
   font-size: 13px;
   color: var(--sub);
   white-space: nowrap;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 4px 8px;
+  cursor: pointer;
+}
+.count:not(:disabled):hover {
+  border-color: var(--line);
+  color: var(--ink);
+}
+.count:disabled {
+  cursor: default;
+}
+.count:focus-visible {
+  outline: 2px solid var(--ptr);
+  outline-offset: 2px;
 }
 .count b {
   color: var(--ptr);

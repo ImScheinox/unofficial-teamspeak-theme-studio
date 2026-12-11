@@ -79,7 +79,48 @@ function metaVals() {
 function themeName(n) {
   return n.length > 30 ? n.slice(0, 30) : n;
 }
-function buildCss() {
+/* Effect variants: the client has no switch for single effects, so the package gets one theme per
+   combination. Variant files only import the main file and add the effect, the main file has none. */
+const FX_VARIANTS = [
+  ['snow', 'Snow'],
+  ['bounce', 'Logo']
+];
+const fxOn = () => FX_VARIANTS.filter(([id]) => isOn(OPTS.find(o => o.id === id)));
+const fxSplit = () => !!$('#fxVariants')?.checked && fxOn().length > 0;
+function fxCss(ids) {
+  return OPTS.filter(o => ids.includes(o.id) && isOn(o))
+    .map(o => `/* ${tr(o.l)} */\n${o.css(S.opts[o.id])}`)
+    .join('\n');
+}
+/* every theme of the package: name, file and how its CSS is made */
+function pkgThemes() {
+  const m = metaVals();
+  const nm = m.fName.length >= 4 ? m.fName : 'Theme';
+  const lab = b => (b === 'dark' ? 'Dark' : 'Light');
+  const bases = hasOther() ? [S.base, otherBase()].sort() : [null];
+  const on = fxSplit() ? fxOn() : [];
+  /* base first, then each effect alone, then all together */
+  const sets = [[]].concat(on.map(f => [f]));
+  if (on.length > 1) sets.push(on);
+  const out = [];
+  for (const b of bases)
+    for (const set of sets) {
+      const tag = b ? ` (${lab(b)})` : '',
+        sfx = set.length ? ' · ' + set.map(f => f[1]).join(' + ') : '';
+      const file = ['theme', b, ...set.map(f => f[1].toLowerCase())].filter(Boolean).join('-') + '.css';
+      const main = ['theme', b].filter(Boolean).join('-') + '.css';
+      out.push({
+        name: themeName(nm.slice(0, 30 - tag.length - sfx.length).trimEnd() + tag + sfx),
+        source: file,
+        css: set.length
+          ? () =>
+              `/* ${nm}${tag}${sfx} */\n@import "${main}";\n\n/* ${tr('Stil-Optionen')} */\n${fxCss(set.map(f => f[0]))}\n`
+          : () => (b ? buildCssFor(b, on.length > 0) : buildCss(on.length > 0))
+      });
+    }
+  return out;
+}
+function buildCss(noFx = false) {
   const m = metaVals(),
     all = document.querySelector('input[name=scope]:checked').value === 'all',
     impAll = $('#impAll').checked;
@@ -106,7 +147,7 @@ function buildCss() {
   css += '}\n';
   const ac = areaCss(false, $('#embedImg').checked);
   if (ac) css += `\n/* ${tr('Flächen & Bilder')} */\n` + ac + '\n';
-  const on = OPTS.filter(isOn);
+  const on = OPTS.filter(o => isOn(o) && !(noFx && FX_VARIANTS.some(([id]) => id === o.id)));
   if (on.length)
     css +=
       `\n/* ${tr('Stil-Optionen')} */\n` + on.map(o => `/* ${tr(o.l)} */\n${o.css(S.opts[o.id])}`).join('\n') + '\n';
@@ -120,8 +161,8 @@ function hasOther() {
   const o = (S.byBase || {})[otherBase()];
   return !!(o && (Object.keys(o.ov || {}).length || Object.keys(o.extra || {}).length));
 }
-function buildCssFor(b) {
-  if (b === S.base) return buildCss();
+function buildCssFor(b, noFx = false) {
+  if (b === S.base) return buildCss(noFx);
   const keep = { base: S.base, ov: S.ov, extra: S.extra, imp: S.imp };
   const o = S.byBase[b];
   S.base = b;
@@ -129,23 +170,14 @@ function buildCssFor(b) {
   S.extra = o.extra || {};
   S.imp = o.imp || {};
   try {
-    return buildCss();
+    return buildCss(noFx);
   } finally {
     Object.assign(S, keep);
   }
 }
 function buildPkg() {
   const m = metaVals();
-  const nm = m.fName.length >= 4 ? m.fName : 'Theme';
-  const lab = b => (b === 'dark' ? 'Dark' : 'Light');
-  const themes = hasOther()
-    ? [S.base, otherBase()].sort().map(b => ({
-        name: themeName(nm.slice(0, 22) + ' (' + lab(b) + ')'),
-        source: `theme-${b}.css`,
-        image: 'preview.png',
-        apiVersion: 1
-      }))
-    : [{ name: themeName(nm), source: 'theme.css', image: 'preview.png', apiVersion: 1 }];
+  const themes = pkgThemes().map(t => ({ name: t.name, source: t.source, image: 'preview.png', apiVersion: 1 }));
   return (
     JSON.stringify(
       {
@@ -181,6 +213,8 @@ function renderExp() {
   $('#lintBox').innerHTML = lintHtml(lintTheme(p), 'Prüfung des Exports');
   $('#outCss').textContent = buildCss();
   $('#outPkg').textContent = buildPkg();
+  $('#fxVarBox').hidden = !fxOn().length;
+  $('#fxVarBox').style.display = fxOn().length ? '' : 'none';
   drawPreview();
 }
 ['fName', 'fDesc', 'fId', 'fAuthor', 'fRepo', 'fVer', 'fLic'].forEach(k =>
@@ -202,6 +236,7 @@ $('#fIdNew').onclick = () => {
 $$('input[name=scope]').forEach(r => r.addEventListener('input', renderExp));
 $('#impAll').addEventListener('input', renderExp);
 $('#embedImg').addEventListener('input', renderExp);
+$('#fxVariants').addEventListener('input', renderExp);
 fillMeta();
 
 /* Preview image */
@@ -465,8 +500,7 @@ $('#dlZip').onclick = async () => {
     { name: `${id}/package.json`, data: buildPkg() },
     { name: `${id}/preview.png`, data: pb }
   ];
-  if (hasOther()) ['dark', 'light'].forEach(b => files.push({ name: `${id}/theme-${b}.css`, data: buildCssFor(b) }));
-  else files.push({ name: `${id}/theme.css`, data: buildCss() });
+  pkgThemes().forEach(t => files.push({ name: `${id}/${t.source}`, data: t.css() }));
   if (!$('#embedImg').checked)
     for (const a of AREAS) {
       const st = S.areas[a.id];

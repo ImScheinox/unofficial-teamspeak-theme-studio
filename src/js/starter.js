@@ -222,7 +222,14 @@ const TEMPLATES = [
   ['league-graffiti', 'league.graffiti', 'league.graffiti', '#120A1E', '#FF3DA8', '#3FD0FF'],
   ['phoenix', 'phoenix', 'phoenix', '#313338', '#5865F2', '#DBDEE1'],
   ['mocha', 'mocha', 'mocha', '#231B16', '#D9A066', '#EED9C4'],
-  ['catppuccin', 'catppuccin', 'catppuccin', '#1E1E2E', '#CBA6F7', '#F5C2E7']
+  ['catppuccin', 'catppuccin', 'catppuccin', '#1E1E2E', '#CBA6F7', '#F5C2E7'],
+  ['steam', 'steam', 'steam', '#1B2838', '#66C0F4', '#527A12'],
+  ['factorio', 'factorio', 'factorio', '#313031', '#FF9F1B', '#8E8E8E'],
+  ['hades', 'hades', 'hades', '#160B0C', '#E3B25C', '#B8261C'],
+  ['splatoon', 'splatoon', 'splatoon', '#1C1626', '#FF4FA0', '#E4FF3D'],
+  ['counter-strike-2', 'counter-strike.2', 'counterstrike', '#14181E', '#DE9B35', '#5D79AE'],
+  ['windows-xp', 'windows.xp', 'windowsxp', '#ECE9D8', '#0054E3', '#3C9B3C'],
+  ['teamspeak-3', 'teamspeak.3', 'teamspeak.classic', '#F0F0F0', '#1E70B0', '#1C3F6E']
 ];
 async function loadTemplate(id) {
   try {

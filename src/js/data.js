@@ -645,6 +645,36 @@ const OPTS = [
     m: () => ''
   },
   {
+    id: 'treeGap',
+    g: 'Server-Baum',
+    l: 'Abstand zwischen Channels und Spacern',
+    d: 'Lücke zwischen den Channel- und Spacer-Zeilen im Server-Baum. 0 px lässt die Zeilen direkt aneinanderstoßen. Standard im Client: 14 px (--channel-spacing).',
+    range: [0, 40, 1, 14, 'px'],
+    css: v => `html:root,html ::before,html ::after{--channel-spacing:${v}px!important}`,
+    m: () => ''
+  },
+  /* Row heights are set on the root: the client reads these two variables there to lay out its virtual list */
+  {
+    id: 'chanHeight',
+    g: 'Server-Baum',
+    l: 'Höhe der Channel-Zeilen',
+    d: 'Höhe einer Channel-Zeile im Server-Baum, ohne den Abstand darunter. Spacer haben eine eigene Einstellung. Standard im Client: 30 px.',
+    range: [16, 64, 1, 30, 'px'],
+    css: v =>
+      `html:root,html ::before,html ::after{--ts-tree-channel-height-default:calc(${v}px + var(--channel-spacing))!important}`,
+    m: () => ''
+  },
+  {
+    id: 'spacerHeight',
+    g: 'Server-Baum',
+    l: 'Höhe der Spacer-Zeilen',
+    d: 'Höhe einer Spacer-Zeile ([spacer], [cspacer] …) im Server-Baum, ohne den Abstand darunter. Unabhängig von den Channels. Standard im Client: 30 px.',
+    range: [8, 64, 1, 30, 'px'],
+    css: v =>
+      `html:root,html ::before,html ::after{--ts-tree-spacer-height-default:calc(${v}px + var(--channel-spacing))!important}`,
+    m: () => ''
+  },
+  {
     id: 'chatSelectAccent',
     g: 'Chat',
     l: 'Ausgewählte Nachrichten in Akzentfarbe',
@@ -788,9 +818,13 @@ const OPTS = [
     g: 'Effekte',
     l: 'Schwebender Schriftzug',
     d: 'Ein Schriftzug gleitet wie ein alter DVD-Bildschirmschoner durch den Client, prallt an den Rändern ab und wechselt dabei die Farbe. Klicks gehen hindurch.',
+    /* one text field per copy; the fifth entry is the count from which the field is shown.
+       Empty fields take the first filled text, so filling one field names all copies alike. */
     params: [
-      ['text', 'Text', 'text', 'THEME'],
       ['count', 'Anzahl', 1, 3, 1, 1, ''],
+      ['text', 'Text', 'text', 'THEME'],
+      ['text2', 'Text 2', 'text', '', 2],
+      ['text3', 'Text 3', 'text', '', 3],
       ['size', 'Größe', 50, 300, 10, 100, '%'],
       ['speed', 'Geschwindigkeit', 1, 10, 1, 4, '']
     ],
@@ -873,27 +907,35 @@ function fxSnowCss(v) {
   });
   return css;
 }
+/* texts of the three copies: empty fields fall back to the first filled one */
+function fxBounceTexts(v) {
+  const t = ['text', 'text2', 'text3'].map(k =>
+    fxVal('bounce', v, k)
+      .replace(/[\\"\n\r]/g, '')
+      .trim()
+      .slice(0, 24)
+  );
+  const fill = t.find(Boolean) || 'THEME';
+  return t.map(x => x || fill);
+}
 function fxBounceCss(v) {
-  const text =
-      fxVal('bounce', v, 'text')
-        .replace(/[\\"\n\r]/g, '')
-        .slice(0, 24) || 'THEME',
-    count = fxVal('bounce', v, 'count'),
+  const count = fxVal('bounce', v, 'count'),
     size = fxVal('bounce', v, 'size') / 100,
     speed = fxVal('bounce', v, 'speed');
   const px = 20 + 22 * speed; /* pixels per second on a 1920 x 1080 window */
   const els = ['body::after', 'html::before', 'html::after'].slice(0, count);
+  const texts = fxBounceTexts(v);
   let css = `@keyframes tsStudioBounceX{from{translate:0 0}to{translate:calc(100vw - 100%) 0}}
 @keyframes tsStudioBounceY{from{transform:translateY(0)}to{transform:translateY(calc(100vh - 100%))}}
 @keyframes tsStudioBounceHue{from{filter:hue-rotate(0deg)}to{filter:hue-rotate(360deg)}}
-${els.join(',')}{content:"${text}";position:absolute;left:0;top:0;z-index:2147483001;pointer-events:none;box-sizing:border-box;width:max-content;white-space:nowrap;padding:.12em .45em;border:.12em solid currentColor;border-radius:.35em;color:var(--tsv-tint);font:italic 800 ${Math.round(34 * size)}px/1.1 var(--tsv-font-family,sans-serif);letter-spacing:.04em;text-shadow:0 0 .3em color-mix(in srgb,currentColor 45%,transparent)}`;
+${els.join(',')}{position:absolute;left:0;top:0;z-index:2147483001;pointer-events:none;box-sizing:border-box;width:max-content;white-space:nowrap;padding:.12em .45em;border:.12em solid currentColor;border-radius:.35em;color:var(--tsv-tint);font:italic 800 ${Math.round(34 * size)}px/1.1 var(--tsv-font-family,sans-serif);letter-spacing:.04em;text-shadow:0 0 .3em color-mix(in srgb,currentColor 45%,transparent)}`;
   els.forEach((e, i) => {
     /* slightly different paths per copy; colour steps exactly when a side wall is hit */
     const tx = ((1920 - 220 * size) / px) * (1 + i * 0.17),
       ty = ((1080 - 60 * size) / px) * (1 + i * 0.11),
       dl = -(i * tx * 0.61).toFixed(2);
     css += `
-${e}{animation:tsStudioBounceX ${tx.toFixed(2)}s linear ${dl}s infinite alternate,tsStudioBounceY ${ty.toFixed(2)}s linear ${dl}s infinite alternate,tsStudioBounceHue ${(tx * 6).toFixed(2)}s steps(6,end) ${dl}s infinite}`;
+${e}{content:"${texts[i]}";animation:tsStudioBounceX ${tx.toFixed(2)}s linear ${dl}s infinite alternate,tsStudioBounceY ${ty.toFixed(2)}s linear ${dl}s infinite alternate,tsStudioBounceHue ${(tx * 6).toFixed(2)}s steps(6,end) ${dl}s infinite}`;
   });
   return css;
 }

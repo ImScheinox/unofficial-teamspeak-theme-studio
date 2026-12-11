@@ -26,7 +26,7 @@
   <button class="btn" id="importBtn">Importieren</button>
   <button class="btn" id="langBtn" data-noi18n>EN</button>
   <button class="btn" id="helpBtn" title="Hilfe und Tastenkürzel (?)" aria-label="Hilfe">?</button>
-  <span class="count" id="count"></span>
+  <button type="button" class="count" id="count" title="Alle Änderungen anzeigen"></button>
   <button class="btn primary" id="toExport">Exportieren</button>
 </header>
 
@@ -197,6 +197,7 @@
     </div>
     <div class="radio m-expert" role="radiogroup" aria-label="Umfang"><label><input type="radio" name="scope" value="changed" checked> nur geänderte Variablen</label><label><input type="radio" name="scope" value="all"> alle Farben ausschreiben</label></div>
     <label class="radio m-expert"><input type="checkbox" id="embedImg"><span>Bilder direkt in theme.css einbetten (statt als Dateien im Paket)</span></label>
+    <label class="radio" id="fxVarBox" hidden><input type="checkbox" id="fxVariants" checked><span>Varianten mit und ohne Effekte erzeugen (Schnee, schwebender Schriftzug): im Client lassen sich die Effekte dann über die Theme-Auswahl ein- und ausschalten</span></label>
     <label class="radio m-expert"><input type="checkbox" id="impAll"><span>Variablen mit <code>!important</code> ausgeben (nötig nur, wenn ein anderes Theme dieselben Variablen überschreibt)</span></label>
     <p class="note" id="valid"></p>
     <div id="lintBox"></div>

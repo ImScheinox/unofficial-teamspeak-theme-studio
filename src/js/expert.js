@@ -112,6 +112,16 @@ function fxDefaults(o, cur) {
   o.params.forEach(([k, , mn, mx, , df]) => (d[k] = mn === 'text' ? mx : df));
   return { ...d, ...(cur && typeof cur === 'object' ? cur : {}) };
 }
+/* first filled text of an option: shown in the empty text fields that fall back to it */
+function prmFallback(o, val) {
+  const d = fxDefaults(o, val);
+  return (
+    o.params
+      .filter(p => p[2] === 'text')
+      .map(p => String(d[p[0]] ?? '').trim())
+      .find(Boolean) || ''
+  );
+}
 function renderOpts() {
   const OG = [
     'Chat',
@@ -134,12 +144,14 @@ function renderOpts() {
         .map(o => {
           const on = isOn(o);
           const val = S.opts[o.id];
+          const cnt = o.params?.some(p => p[0] === 'count') ? fxDefaults(o, val).count : 0;
           const prm = o.params
             ? o.params
                 .map(([k, l, mn, mx, st, df, u]) => {
                   const pv = val && typeof val === 'object' && val[k] != null ? val[k] : mn === 'text' ? mx : df;
+                  /* text fields: st is the count from which the field is shown */
                   return mn === 'text'
-                    ? `<div class="rng prm"><span class="pl">${esc(l)}</span><input type="text" data-oa="prm" data-k="${k}" value="${esc(pv)}" maxlength="24" spellcheck="false" aria-label="${esc(l)}"></div>`
+                    ? `<div class="rng prm"${st ? ` data-need="${st}"${cnt < st ? ' style="display:none"' : ''}` : ''}><span class="pl">${esc(l)}</span><input type="text" data-oa="prm" data-k="${k}" value="${esc(pv)}" maxlength="24" spellcheck="false" aria-label="${esc(l)}"${st ? ` placeholder="${esc(prmFallback(o, val))}"` : ''}></div>`
                     : `<div class="rng prm"><span class="pl">${esc(l)}</span><input type="range" data-oa="prm" data-k="${k}" min="${mn}" max="${mx}" step="${st}" value="${pv}" aria-label="${esc(l)}"><span class="pv">${pv}${u ? ' ' + u : ''}</span></div>`;
                 })
                 .join('')
@@ -163,7 +175,19 @@ $('#optList').addEventListener('input', e => {
           ? S.opts[o.id]
           : o.range[3] === 0
             ? o.range[1] / 2
-            : Math.min(o.range[1], Math.max(o.range[0], o.id === 'flatScroll' ? 5 : o.range[3] * 2))
+            : Math.min(
+                o.range[1],
+                Math.max(
+                  o.range[0],
+                  o.id === 'flatScroll'
+                    ? 5
+                    : o.id === 'treeGap'
+                      ? 6
+                      : o.id === 'chanHeight' || o.id === 'spacerHeight'
+                        ? 24
+                        : o.range[3] * 2
+                )
+              )
         : null;
     else if (o.params) S.opts[o.id] = e.target.checked ? fxDefaults(o, S.opts[o.id]) : null;
     else S.opts[o.id] = e.target.checked || null;
@@ -186,6 +210,13 @@ $('#optList').addEventListener('input', e => {
     S.opts[o.id] = { ...fxDefaults(o, S.opts[o.id]), [k]: p[2] === 'text' ? e.target.value : +e.target.value };
     if (p[2] !== 'text')
       box.querySelector(`[data-k="${k}"] + .pv`).textContent = e.target.value + (p[6] ? ' ' + p[6] : '');
+    /* show one text field per copy, empty ones hint at the text they fall back to */
+    if (k === 'count')
+      box
+        .querySelectorAll('[data-need]')
+        .forEach(r => (r.style.display = +e.target.value < +r.dataset.need ? 'none' : ''));
+    const fb = prmFallback(o, S.opts[o.id]);
+    box.querySelectorAll('[data-need] input').forEach(i => (i.placeholder = fb));
     box.classList.add('on');
     box.querySelector('[data-oa=tog]').checked = true;
     applyAll();

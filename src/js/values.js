@@ -78,11 +78,15 @@ function applyAll() {
   $('#baseLight').setAttribute('aria-pressed', S.base === 'light');
   const no = OPTS.filter(o => isOn(o)).length;
   const n = Object.keys(S.ov).length;
-  $('#count').innerHTML = n
-    ? `<b>${n}</b> ${n === 1 ? 'Variable' : 'Variablen'} geändert${no ? ` · <b>${no}</b> ${LANG === 'en' ? (no > 1 ? 'style options' : 'style option') : 'Stil-Option' + (no > 1 ? 'en' : '')}` : ''}`
-    : no
-      ? `<b>${no}</b> ${LANG === 'en' ? (no > 1 ? 'style options' : 'style option') : 'Stil-Option' + (no > 1 ? 'en' : '')}`
-      : 'keine Änderungen';
+  /* every phrase is its own text node, so the translation finds it whole */
+  const ot = tr(no === 1 ? 'Stil-Option' : 'Stil-Optionen');
+  const optTxt = `<b>${no}</b> <span>${LANG === 'en' ? ot.toLowerCase() : ot}</span>`;
+  const parts = [
+    n ? `<b>${n}</b> <span>${tr(n === 1 ? 'Variable geändert' : 'Variablen geändert')}</span>` : '',
+    no ? optTxt : ''
+  ].filter(Boolean);
+  $('#count').innerHTML = parts.length ? parts.join(' <span>·</span> ') : `<span>${tr('keine Änderungen')}</span>`;
+  $('#count').disabled = !parts.length && !Object.keys(S.extra || {}).length;
   $('#undo').disabled = !hist.length;
   $('#redo').disabled = !fut.length;
   save();

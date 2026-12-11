@@ -149,9 +149,11 @@ async function rShow(i) {
   });
   if (typeof i18nRoot === 'function') i18nRoot(R.root, R.body);
   rFit();
+  R.tk = null;
   requestAnimationFrame(() => {
     try {
       rDecor();
+      rTreeLayout();
     } catch (e) {
       console.warn(e);
     }
@@ -168,6 +170,44 @@ async function rShow(i) {
         if (el.querySelector('.ts-chat-room-event,[class*=ts-chat-room-event]')) el.scrollTop = el.scrollHeight;
       });
     if (R.markOn) markChanges();
+  });
+}
+/* The captured server tree is a virtual list with fixed row heights and positions.
+   When channel and spacer heights change (spacing option, --channel-height),
+   rows are re-stacked so the replica shows the new gaps like the client does. */
+const TREE_H = /^--(channel-height|channel-spacing|ts-tree-(channel|spacer)-height-default)$/;
+const TREE_OPTS = ['treeGap', 'chanHeight', 'spacerHeight'];
+function rTreeLayout() {
+  if (!R.body) return;
+  const vars = [...Object.entries(S.extra || {}), ...Object.entries(S.ov || {})].filter(([n]) => TREE_H.test(n));
+  const opts = TREE_OPTS.map(id => (isOn(OPTS.find(o => o.id === id)) ? S.opts[id] : null));
+  const key = JSON.stringify([R.cur, opts, vars]);
+  if (key === R.tk) return;
+  R.tk = key;
+  const touched = vars.length > 0 || opts.some(v => v != null);
+  R.body.querySelectorAll('[data-vl-canvas]').forEach(cv => {
+    if (!cv.querySelector(':scope > .vl-row > .vl-content > .ts-server-tree-item-leaf')) return;
+    const rows = [...cv.querySelectorAll(':scope > .vl-row')];
+    rows.forEach(r => {
+      if (r.dataset.oy == null) {
+        r.dataset.oy = parseFloat((r.style.transform.match(/translateY\(([-\d.]+)px\)/) || [])[1]) || 0;
+        r.dataset.oh = parseFloat(r.style.height) || 0;
+      }
+    });
+    if (cv.dataset.oh == null) cv.dataset.oh = parseFloat(cv.style.height) || 0;
+    /* unused rows of the virtual list are parked far above (translateY(-9999px)) and stay there */
+    const shown = rows.filter(r => +r.dataset.oy >= 0).sort((a, b) => a.dataset.oy - b.dataset.oy);
+    let acc = 0;
+    shown.forEach(r => {
+      const oy = +r.dataset.oy,
+        oh = +r.dataset.oh;
+      const leaf = touched && r.querySelector(':scope > .vl-content > .ts-server-tree-item-leaf:is(.channel,.spacer)');
+      const h = leaf ? leaf.offsetHeight || oh : oh;
+      r.style.transform = `translateY(${oy + acc}px)`;
+      r.style.height = h + 'px';
+      acc += h - oh;
+    });
+    cv.style.height = +cv.dataset.oh + acc + 'px';
   });
 }
 function rFit() {
@@ -243,6 +283,7 @@ function rApplyNow() {
       renderContrast();
     } catch (e) {}
   });
+  rTreeLayout();
   if (R.hoverLock) applyHoverLock();
   if (R.markOn) {
     clearTimeout(R.mt);
@@ -1824,6 +1865,114 @@ function showGallery() {
     }
   };
 }
+/* Change list: click on the counter in the top bar */
+function optValText(o) {
+  const v = S.opts[o.id];
+  if (o.range)
+    return `${v} ${o.range[4]}`.trim() + ` <small>(${tr('Original-Wert')} ${o.range[3]} ${o.range[4]})</small>`;
+  if (o.params && v && typeof v === 'object')
+    return o.params
+      .filter(([k, , mn, , st]) => v[k] != null && v[k] !== '' && !(mn === 'text' && st && (v.count || 1) < st))
+      .map(([k, l, , , , , u]) => `${esc(l)}: ${esc(v[k])}${u ? ' ' + u : ''}`)
+      .join(' · ');
+  return tr('eingeschaltet');
+}
+function changesHtml(q) {
+  const hit = (...s) =>
+    !q ||
+    s.some(x =>
+      String(x ?? '')
+        .toLowerCase()
+        .includes(q)
+    );
+  const def = n => (S.base === 'dark' ? BY[n]?.d : BY[n]?.l) ?? '';
+  const chip = v => (/var\(/.test(v) ? '' : `<i class="chip" style="background:${esc(v)}"></i>`);
+  const rst = (k, l) =>
+    `<button class="ib" data-c="${esc(k)}" title="${esc(tr('Zurücksetzen'))}" aria-label="${esc(tr('Zurücksetzen') + ': ' + l)}">↺</button>`;
+  const opts = OPTS.filter(o => isOn(o) && hit(o.l, tr(o.l), o.g, o.id));
+  const vars = Object.keys(S.ov)
+    .filter(n => hit(n, S.ov[n], BY[n]?.g, tr(BY[n]?.g)))
+    .sort();
+  const extra = Object.keys(S.extra || {})
+    .filter(n => hit(n, S.extra[n]))
+    .sort();
+  const groups = {};
+  vars.forEach(n => (groups[BY[n]?.g || 'Sonstiges'] = groups[BY[n]?.g || 'Sonstiges'] || []).push(n));
+  const varRow = n => {
+    const c = BY[n]?.k === 'c';
+    return `<div class="crow"><div><code>${esc(n)}</code><div class="cv"><span class="old" title="${esc(tr('Original'))}">${c ? chip(def(n)) : ''}${esc(def(n) || '–')}</span><span class="arr">→</span><span>${c ? chip(resolved(n)) : ''}${esc(S.ov[n])}</span></div></div>${rst('v:' + n, n)}</div>`;
+  };
+  const other = [];
+  const nAreas = Object.values(S.areas || {}).filter(a => a && a.mode && a.mode !== 'orig').length;
+  if (nAreas)
+    other.push(
+      `${nAreas} ${tr(nAreas === 1 ? 'Bereich mit eigenem Hintergrund' : 'Bereiche mit eigenem Hintergrund')}`
+    );
+  if (S.font?.scale && S.font.scale !== 100) other.push(`${tr('Schriftgröße')}: ${S.font.scale} %`);
+  const nRules = (S.rules || '').split('\n').filter(l => l.trim() && !/^\s*\/\*.*\*\/\s*$/.test(l)).length;
+  if (nRules) other.push(`${tr('Eigene CSS-Regeln')}: ${nRules} ${tr(nRules === 1 ? 'Zeile' : 'Zeilen')}`);
+  const sec = (t, n, body) => (n ? `<p class="gh">${esc(tr(t))} (${n})</p>${body}` : '');
+  const body =
+    sec(
+      'Stil-Optionen',
+      opts.length,
+      opts
+        .map(
+          o =>
+            `<div class="crow"><div><b>${esc(tr(o.l))}</b><div class="cv"><span class="old">${esc(tr(o.g || ''))}</span><span>${optValText(o)}</span></div></div>${rst('o:' + o.id, tr(o.l))}</div>`
+        )
+        .join('')
+    ) +
+    Object.keys(groups)
+      .sort()
+      .map(g => sec(g, groups[g].length, groups[g].map(varRow).join('')))
+      .join('') +
+    sec(
+      'Eigene Hilfsvariablen',
+      extra.length,
+      extra
+        .map(
+          n =>
+            `<div class="crow"><div><code>${esc(n)}</code><div class="cv"><span>${esc(S.extra[n])}</span></div></div>${rst('x:' + n, n)}</div>`
+        )
+        .join('')
+    ) +
+    (!q && other.length
+      ? `<p class="gh">${esc(tr('Außerdem'))}</p><ul class="cother">${other.map(t => `<li>${t}</li>`).join('')}</ul>`
+      : '');
+  return body || `<p class="note">${esc(tr(q ? 'Keine Treffer.' : 'Keine Änderungen.'))}</p>`;
+}
+function showChanges() {
+  const c = dlg(
+    `<div class="chg-top"><div class="dh"><h2>${esc(tr('Alle Änderungen'))}</h2><button class="ib" data-c="close" aria-label="${esc(tr('Schließen'))}">×</button></div>
+<p class="note">${esc(tr('Gegenüber dem Original-Theme. Mit ↺ setzt du einzelne Einträge zurück.'))}</p>
+<input id="chgQ" class="chg-q" type="search" placeholder="${esc(tr('Änderungen durchsuchen'))}" aria-label="${esc(tr('Änderungen durchsuchen'))}" spellcheck="false"></div>
+<div class="chg-list">${changesHtml('')}</div>`,
+    'changes'
+  );
+  const list = c.querySelector('.chg-list'),
+    inp = c.querySelector('#chgQ');
+  const refresh = () => (list.innerHTML = changesHtml(inp.value.trim().toLowerCase()));
+  inp.oninput = refresh;
+  setTimeout(() => inp.focus(), 40);
+  c.onclick = e => {
+    const k = e.target.closest('[data-c]')?.dataset.c;
+    if (!k) return;
+    if (k === 'close') return closeDlg();
+    const t = k[0],
+      id = k.slice(2);
+    if (t === 'v') setVar(id, null);
+    else {
+      snapshot();
+      if (t === 'o') delete S.opts[id];
+      else delete S.extra[id];
+      restore(stateJ());
+      renderEl();
+    }
+    refresh();
+  };
+}
+$('#count').addEventListener('click', showChanges);
 /* Keyboard */
 document.addEventListener(
   'keydown',
@@ -1944,6 +2093,15 @@ const QOL_CSS = `
 #sdlg{position:fixed;inset:0;z-index:80;background:rgba(10,14,24,.45);display:grid;place-items:center;padding:20px}#sdlg[hidden]{display:none}
 .sdlg-c{width:min(560px,100%);max-height:86vh;overflow:auto;background:var(--panel);color:var(--ink);border-radius:14px;padding:18px 20px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
 #sdlg.gallery .sdlg-c{width:min(1100px,100%)}
+#sdlg.changes .sdlg-c{width:min(720px,100%)}
+.chg-top{position:sticky;top:-18px;z-index:2;background:var(--panel);margin:-18px -20px 0;padding:18px 20px 8px;border-bottom:1px solid var(--line)}.chg-top .note{margin:8px 0}
+.chg-q{width:100%;min-height:36px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font:inherit;font-size:13.5px;background:var(--bg);color:var(--ink);margin:2px 0 6px}
+.crow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
+.crow code{font:600 12.5px ui-monospace,Consolas,monospace;word-break:break-all}.crow b{font-size:13.5px}
+.cv{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin-top:3px;font:12px ui-monospace,Consolas,monospace;word-break:break-all}
+.cv .old{color:var(--sub)}.cv .arr{color:var(--sub)}.cv small{color:var(--sub)}
+.chip{display:inline-block;width:14px;height:14px;border-radius:4px;border:1px solid var(--line);vertical-align:-3px;margin-right:5px;background-clip:padding-box}
+.cother{margin:6px 0;padding-left:18px;font-size:13.5px;line-height:1.7}
 .sdlg-c .dh{display:flex;justify-content:space-between;align-items:center;gap:10px}.sdlg-c h2{margin:0;font-size:18px}
 .sdlg-c p{line-height:1.5}
 .dsave{display:flex;gap:8px;margin:10px 0}.dsave input,.dren{flex:1;min-height:36px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font:inherit;background:var(--bg);color:var(--ink)}
