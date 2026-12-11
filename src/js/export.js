@@ -220,7 +220,20 @@ function buildCss(noFx = false) {
     (groups[g] = groups[g] || []).push([n, val]);
   });
   const extra = Object.entries(S.extra);
-  let css = `/* ${m.fName} ${m.fVer}\n   ${LANG === 'en' ? `Base: ${S.base === 'dark' ? 'Dark' : 'Light'} (choose it as the default theme under Appearance in the client)\n   Made with the Unofficial TeamSpeak Theme Studio` : `Basis: ${S.base === 'dark' ? 'Dark' : 'Light'} (im Client unter Erscheinungsbild als Standard-Theme wählen)\n   Erstellt mit dem Inoffiziellen TeamSpeak Theme-Studio`} */\n\nhtml:root,\nhtml ::before,\nhtml ::after {\n`;
+  const lock = $('#lockBase').checked
+    ? V.filter(v => (v.d ?? '') !== (v.l ?? '') && !(v.n in S.ov) && !(v.n in S.extra) && !(all && v.k === 'c')).map(
+        v => [v.n, (S.base === 'dark' ? v.d : v.l) || 'initial']
+      )
+    : [];
+  const bl = S.base === 'dark' ? 'Dark' : 'Light';
+  const hint = lock.length
+    ? LANG === 'en'
+      ? 'looks the same with Dark and Light as default theme'
+      : 'sieht mit Dark und Light als Standard-Theme gleich aus'
+    : LANG === 'en'
+      ? 'choose it as the default theme under Appearance in the client'
+      : 'im Client unter Erscheinungsbild als Standard-Theme wählen';
+  let css = `/* ${m.fName} ${m.fVer}\n   ${LANG === 'en' ? `Base: ${bl} (${hint})\n   Made with the Unofficial TeamSpeak Theme Studio` : `Basis: ${bl} (${hint})\n   Erstellt mit dem Inoffiziellen TeamSpeak Theme-Studio`} */\n\nhtml:root,\nhtml ::before,\nhtml ::after {\n`;
   if (extra.length)
     css +=
       `\n  /* ${tr('Eigene Hilfsvariablen')} */\n` + extra.map(([n, v]) => `  ${n}: ${v}${imp(n)};`).join('\n') + '\n';
@@ -229,7 +242,13 @@ function buildCss(noFx = false) {
     .forEach(g => {
       css += `\n  /* ${tr(g)} */\n` + groups[g].map(([n, v]) => `  ${n}: ${v}${imp(n)};`).join('\n') + '\n';
     });
-  if (!Object.keys(groups).length && !extra.length) css += `  /* ${tr('keine Variablen geändert')} */\n`;
+  if (lock.length)
+    css +=
+      `\n  /* ${tr('Festgeschriebene Werte des Standard-Themes')} (${bl}) */\n` +
+      lock.map(([n, v]) => `  ${n}: ${v}${imp(n)};`).join('\n') +
+      '\n';
+  if (!Object.keys(groups).length && !extra.length && !lock.length)
+    css += `  /* ${tr('keine Variablen geändert')} */\n`;
   css += '}\n';
   const ac = areaCss(false, $('#embedImg').checked);
   if (ac) css += `\n/* ${tr('Flächen & Bilder')} */\n` + ac + '\n';
@@ -326,6 +345,7 @@ $('#fIdNew').onclick = () => {
 };
 $$('input[name=scope]').forEach(r => r.addEventListener('input', renderExp));
 $('#impAll').addEventListener('input', renderExp);
+$('#lockBase').addEventListener('input', renderExp);
 $('#embedImg').addEventListener('input', renderExp);
 $('#fxVariants').addEventListener('input', renderExp);
 fillMeta();
