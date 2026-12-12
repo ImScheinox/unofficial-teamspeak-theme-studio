@@ -1,0 +1,141 @@
+.tplbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 0 0 10px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--ptr);
+  border-radius: 8px;
+  background: var(--panel);
+  font-size: 13px;
+}
+.tplbar[hidden],
+.pvbar[hidden],
+.inst[hidden] {
+  display: none;
+}
+.tplbar .grow {
+  flex: 1 1 260px;
+}
+.tplbar small {
+  display: block;
+  color: var(--sub);
+  font-size: 12.5px;
+}
+.pvbar {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  top: 12px;
+  transform: translateX(-50%);
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(12, 16, 28, 0.92);
+  color: #fff;
+  font-size: 13px;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.slock {
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--panel);
+  color: var(--ink);
+  cursor: pointer;
+  font-size: 13px;
+  line-height: 1;
+  opacity: 0.55;
+}
+.slock:hover,
+.slock[aria-pressed='true'] {
+  opacity: 1;
+}
+.slock[aria-pressed='true'] {
+  border-color: var(--ptr);
+  box-shadow: inset 0 0 0 1px var(--ptr);
+}
+.cs2 {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+.linkrow {
+  margin: 8px 0 2px;
+}
+.linkrow input {
+  width: 100%;
+  min-height: 34px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0 10px;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 12px;
+}
+.inst {
+  position: fixed;
+  z-index: 50;
+  left: 20px;
+  bottom: 20px;
+  width: min(440px, calc(100vw - 40px));
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+  font-size: 13.5px;
+}
+.inst h3 {
+  margin: 0;
+  font-size: 15px;
+}
+.inst .dh {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.inst .x {
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--ink);
+  cursor: pointer;
+}
+.inst ol {
+  margin: 10px 0;
+  padding-left: 1.3em;
+  line-height: 1.5;
+}
+.inst li {
+  margin-bottom: 8px;
+}
+.inst code {
+  overflow-wrap: anywhere;
+}
+.inst .ihint {
+  margin: 0 0 12px;
+  padding: 8px 10px;
+  border-left: 3px solid var(--ptr);
+  background: var(--bg);
+  line-height: 1.45;
+}
+.inst label {
+  color: var(--sub);
+  font-size: 12.5px;
+}
+.drow .dpick {
+  width: 17px;
+  height: 17px;
+}
+.dpack {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}

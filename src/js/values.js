@@ -90,6 +90,7 @@ function applyAll() {
   $('#undo').disabled = !hist.length;
   $('#redo').disabled = !fut.length;
   save();
+  queueTplBar();
   if (typeof rApply === 'function') rApply();
 }
 function setVar(n, val, { commit = true } = {}) {

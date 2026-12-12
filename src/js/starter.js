@@ -320,6 +320,8 @@ async function loadTemplate(id, vid) {
           variant: v ? v.id : null,
           author: tj.author || null
         };
+    S.tplOff = false;
+    queueTplBar();
     renderTplSub();
     save();
   } catch (e) {
@@ -336,24 +338,31 @@ const SEED_SUGG = [
   ['Schwarz', '#0A0A0A', '#4F8CFF', '#F0F0F0'],
   ['Hell', '#F5F6F8', '#4C8DF6', '#1D2330']
 ];
-function diceSeeds() {
+/* rolls new colours; locked ones keep their exact value, so a roll that would have to correct them does not count */
+function diceSeeds(lock = [], cur = []) {
   let s;
-  for (let i = 0; i < 12; i++) {
-    s = dice1();
+  const any = lock.some(Boolean);
+  for (let i = 0; i < (any ? 60 : 12); i++) {
+    s = dice1(lock, cur);
+    if (any) {
+      const c = deriveFromSeeds(...s).c;
+      if (c && ['bg', 'accent', 'font'].some((k, j) => lock[j] && c[k].toUpperCase() !== s[j].toUpperCase())) continue;
+    }
     if (!deriveFromSeeds(...s).hints.length) break;
   }
   return s;
 }
-function dice1() {
+function dice1(lock = [], cur = []) {
   const R = (a, b) => a + Math.random() * (b - a),
-    h = R(0, 2 * Math.PI),
-    dark = Math.random() < 0.75;
-  const bg = okHex(dark ? [R(0.16, 0.33), R(0.01, 0.05), h] : [R(0.94, 0.985), R(0.005, 0.02), h]);
+    lb = lock[0] && okOf(cur[0]),
+    h = lb && lb[1] > 0.005 ? lb[2] : R(0, 2 * Math.PI),
+    dark = lock[0] ? pickBase(cur[0], cur[2]) === 'dark' : lock[2] ? okOf(cur[2])[0] > 0.5 : Math.random() < 0.75;
+  const bg = lock[0] ? cur[0] : okHex(dark ? [R(0.16, 0.33), R(0.01, 0.05), h] : [R(0.94, 0.985), R(0.005, 0.02), h]);
   const ah = h + (Math.random() < 0.5 ? R(2.1, 4.2) : R(-0.6, 0.6));
-  const accent = okHex([dark ? R(0.6, 0.72) : R(0.62, 0.7), R(0.13, 0.2), ah]);
-  const font = okHex(dark ? [R(0.93, 0.99), R(0, 0.015), h] : [R(0.18, 0.28), R(0, 0.02), h]);
+  const accent = lock[1] ? cur[1] : okHex([dark ? R(0.6, 0.72) : R(0.62, 0.7), R(0.13, 0.2), ah]);
+  const font = lock[2] ? cur[2] : okHex(dark ? [R(0.93, 0.99), R(0, 0.015), h] : [R(0.18, 0.28), R(0, 0.02), h]);
   const r = deriveFromSeeds(bg, accent, font);
-  return r.c ? [r.c.bg, r.c.accent, r.c.font] : [bg, accent, font];
+  return r.c ? ['bg', 'accent', 'font'].map((k, i) => (lock[i] ? cur[i] : r.c[k])) : [bg, accent, font];
 }
 function starterSeeds() {
   if (S.seeds) return S.seeds;
@@ -420,7 +429,7 @@ function renderStarter(onlyResult) {
   if (!box) return;
   const sd = starterSeeds();
   if (!onlyResult || !box.firstChild) {
-    box.innerHTML = `<div class="seeds">${sd.map((h, i) => `<div class="role seed" data-s="${i}"><label class="vsw" title="Farbe wählen"><i style="background:${h}"></i><input type="color" value="${h.toLowerCase()}" data-sa="pick" aria-label="${SEED_L[i][0]}"></label><div><b>${SEED_L[i][0]}</b><small>${SEED_L[i][1]}</small></div><span></span><span></span><input type="text" data-sa="hex" value="${h}" aria-label="Hex-Wert ${SEED_L[i][0]}" spellcheck="false"></div>`).join('')}</div>
+    box.innerHTML = `<div class="seeds">${sd.map((h, i) => `<div class="role seed" data-s="${i}"><label class="vsw" title="Farbe wählen"><i style="background:${h}"></i><input type="color" value="${h.toLowerCase()}" data-sa="pick" aria-label="${SEED_L[i][0]}"></label><div><b>${SEED_L[i][0]}</b><small>${SEED_L[i][1]}</small></div><button class="slock" data-sl="${i}" aria-pressed="${!!S.seedLock?.[i]}" title="Beim Würfeln behalten" aria-label="Beim Würfeln behalten">${S.seedLock?.[i] ? '🔒' : '🔓'}</button><span></span><input type="text" data-sa="hex" value="${h}" aria-label="Hex-Wert ${SEED_L[i][0]}" spellcheck="false"></div>`).join('')}</div>
   <p class="gh">Ideen</p><div class="presets">${SEED_SUGG.map(
     (s, i) =>
       `<button data-sg="${i}" title="${esc(s[0])} übernehmen"><i>${s
@@ -506,9 +515,24 @@ $('#p-simple').addEventListener('click', e => {
     loadTemplate(tp.dataset.tpl, tp.dataset.tv);
     return;
   }
+  const sl = e.target.closest('[data-sl]');
+  if (sl) {
+    const i = +sl.dataset.sl;
+    S.seedLock = [0, 1, 2].map(k => !!S.seedLock?.[k] !== (k === i));
+    sl.setAttribute('aria-pressed', S.seedLock[i]);
+    sl.textContent = S.seedLock[i] ? '🔒' : '🔓';
+    save();
+    return;
+  }
   const sg = e.target.closest('[data-sg]');
   if (sg) {
-    applyStarter(sg.dataset.sg === 'dice' ? diceSeeds() : SEED_SUGG[+sg.dataset.sg].slice(1));
+    const lock = S.seedLock || [],
+      dice = sg.dataset.sg === 'dice';
+    if (dice && lock.filter(Boolean).length === 3) {
+      toast('Alle drei Farben sind gesperrt. Entsperre mindestens eine zum Würfeln.', 5000);
+      return;
+    }
+    applyStarter(dice ? diceSeeds(lock, starterSeeds()) : SEED_SUGG[+sg.dataset.sg].slice(1));
     return;
   }
   if (e.target.id === 'stMore') setLvl('simple');

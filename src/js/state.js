@@ -65,8 +65,15 @@ function tplIntact() {
   const j = stateJ();
   return S.tpl.sig === j || tplCanon(S.tpl.sig) === tplCanon(j);
 }
+/* an undo step also remembers which template was loaded, so undoing the loading brings back the old one */
+const histStep = () => ({ j: stateJ(), tpl: S.tpl, off: S.tplOff });
+function restoreStep(h) {
+  S.tpl = h.tpl;
+  S.tplOff = h.off;
+  restore(h.j);
+}
 function snapshot() {
-  hist.push(stateJ());
+  hist.push(histStep());
   if (hist.length > 200) hist.shift();
   fut = [];
 }

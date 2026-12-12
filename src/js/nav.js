@@ -79,14 +79,14 @@ $('#baseDark').onclick = () => onBase('dark');
 $('#baseLight').onclick = () => onBase('light');
 function undo() {
   if (!hist.length) return;
-  fut.push(stateJ());
-  restore(hist.pop());
+  fut.push(histStep());
+  restoreStep(hist.pop());
   renderEl();
 }
 function redo() {
   if (!fut.length) return;
-  hist.push(stateJ());
-  restore(fut.pop());
+  hist.push(histStep());
+  restoreStep(fut.pop());
   renderEl();
 }
 $('#undo').onclick = undo;

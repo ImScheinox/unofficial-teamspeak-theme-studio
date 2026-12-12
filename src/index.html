@@ -206,8 +206,11 @@
       <button class="btn primary" id="dlZip" hidden>ZIP herunterladen</button>
       <button class="btn" id="cpCss">theme.css kopieren</button>
       <button class="btn" id="cpPkg">package.json kopieren</button>
+      <button class="btn" id="mkLink" title="Kopiert einen Link, der dieses Theme im Studio öffnet">Link zum Teilen</button>
+      <button class="btn" id="showInst">Installationshilfe</button>
       <span class="note" id="expMsg"></span>
     </div>
+    <div id="linkRow" hidden><div class="linkrow"><input id="linkUrl" readonly aria-label="Link zum Theme"></div><p class="note" id="linkNote"></p></div>
     <p class="gh">Vorschaubild (preview.png, 1024×768)</p>
     <canvas id="prevCanvas" width="1024" height="768"></canvas>
     <p class="gh">theme.css</p>
@@ -224,6 +227,7 @@
 </footer>
 <div class="narrow" id="narrowNote" role="note">Das Theme-Studio ist für große Bildschirme gebaut. Auf dem Handy klappt das Bearbeiten nur eingeschränkt, am besten am PC öffnen.</div>
 
+<link rel="stylesheet" href="css/comfort.css">
 <link rel="stylesheet" href="css/dialog.css">
 <dialog id="impDlg">
   <p class="ip-title">Theme importieren</p>

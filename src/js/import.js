@@ -203,6 +203,7 @@ $('#impGo').onclick = () => {
     if (imp) S.imp[n] = 1;
   });
   S.rules = p.rules.join('\n');
+  S.tplOff = true;
   applyAll();
   renderAll();
   renderEl();

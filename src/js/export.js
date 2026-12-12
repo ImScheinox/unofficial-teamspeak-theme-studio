@@ -95,8 +95,18 @@ function fxCss(ids) {
     .map(o => `/* ${tr(o.l)} */\n${o.css(S.opts[o.id])}`)
     .join('\n');
 }
+/* drafts that are exported together as one package, see exportPack() */
+let PACK = null;
 /* every theme of the package: name, file and how its CSS is made */
 function pkgThemes() {
+  if (PACK)
+    return PACK.map(p => ({
+      name: p.label,
+      source: `theme-${p.key}.css`,
+      image: `preview-${p.key}.png`,
+      state: () => p.state,
+      css: () => withState(p.state, () => buildCss())
+    }));
   const m = metaVals();
   const nm = m.fName.length >= 4 ? m.fName : 'Theme';
   const lab = b => (b === 'dark' ? 'Dark' : 'Light');
@@ -196,7 +206,7 @@ const tplMain = () => {
 };
 function withState(st, fn) {
   const keep = {};
-  for (const k of STATE_KEYS) keep[k] = S[k];
+  for (const k of [...STATE_KEYS, ...Object.keys(st)]) keep[k] = S[k];
   const lock = META_LOCK;
   META_LOCK = metaVals();
   Object.assign(S, st);
@@ -720,28 +730,30 @@ function areaFiles(id, files) {
     }
   }
 }
-$('#dlZip').onclick = async () => {
+$('#dlZip').onclick = () => exportZip();
+/* true when the ZIP was handed over */
+async function exportZip() {
   if (!validate()) {
     msg('Bitte zuerst die markierten Felder korrigieren.');
-    return;
+    return false;
   }
   await loadBaseRules();
   const id = metaVals().fId;
-  const grp = tplGroup();
-  const need = grp ? grp[1].map(([tid]) => tid) : [tplMainId()].filter(Boolean);
+  const grp = !PACK && tplGroup();
+  const need = PACK ? [] : grp ? grp[1].map(([tid]) => tid) : [tplMainId()].filter(Boolean);
   try {
     await Promise.all(need.map(tplText));
   } catch (e) {
     msg('Vorlage konnte nicht geladen werden.');
-    return;
+    return false;
   }
   const files = [{ name: `${id}/package.json`, data: buildPkg() }];
-  const first = grp && grp[1][0];
+  const themes = pkgThemes();
   files.push({
     name: `${id}/preview.png`,
-    data: await previewPng(first ? siblingState(first[0], first[1].toLowerCase()) : tplMain())
+    data: await previewPng(themes[0].state ? themes[0].state() : tplMain())
   });
-  for (const t of pkgThemes()) {
+  for (const t of themes) {
     files.push({ name: `${id}/${t.source}`, data: t.css() });
     if (t.state) {
       const st = t.state();
@@ -750,7 +762,7 @@ $('#dlZip').onclick = async () => {
     } else if (t.pv) files.push({ name: `${id}/${t.image}`, data: await previewPng(t.pv) });
     else if (t.image && t.ov) files.push({ name: `${id}/${t.image}`, data: await previewPng({ ov: t.ov }) });
   }
-  if (!grp) areaFiles(id, files);
+  if (!themes[0].state) areaFiles(id, files);
   const blob = zip(files);
   if (!DL) {
     const u = URL.createObjectURL(blob);
@@ -762,15 +774,19 @@ $('#dlZip').onclick = async () => {
     a.remove();
     setTimeout(() => URL.revokeObjectURL(u), 4000);
     msg('ZIP wird heruntergeladen.');
-    return;
+    showInstall();
+    return true;
   }
   try {
     await DL.save({ filename: `${id}.zip`, data: blob });
     msg('Gespeichert.');
+    showInstall();
+    return true;
   } catch (e) {
     msg(e && e.code === 'declined' ? 'Abgebrochen.' : 'Speichern nicht möglich. Kopieren funktioniert weiterhin.');
+    return false;
   }
-};
+}
 const copy = (t, label) => {
   navigator.clipboard
     ?.writeText(t)

@@ -5,7 +5,7 @@ ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 S=lambda *p:os.path.join(ROOT,'src',*p)
 rd=lambda p:open(p,encoding='utf-8').read()
 esc=lambda s:s.replace('</','<\\/')
-JS=['core','data','simple','i18n','starter','state','values','rows','element','expert','areas','colors','export','import','nav','real','init']
+JS=['core','data','simple','i18n','starter','state','values','rows','element','expert','areas','colors','export','import','nav','real','comfort','init']
 t=rd(S('index.html'))
 assert '/*JS*/' in t and '/*VARS*/' in t and '/*I18N*/' in t
 t=re.sub(r'<link rel="stylesheet" href="(css/[\w-]+\.css)">\n',lambda m:'<style>\n'+rd(S(m.group(1)))+'</style>\n',t)

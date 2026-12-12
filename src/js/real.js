@@ -552,6 +552,7 @@ $('#resetAll').onclick = () => {
   snapshot();
   S.autoRand = null;
   S.meta = null;
+  S.tplOff = true;
   restore(
     JSON.stringify({ ov: {}, extra: {}, imp: {}, opts: {}, rules: '', areas: {}, imgs: {}, byBase: {}, font: null })
   );
@@ -1561,36 +1562,70 @@ function renderContrast() {
   box.innerHTML =
     `<p class="note">${res.length - bad.length} von ${res.length} Farbpaaren gut lesbar (WCAG: Text mindestens 4,5 : 1, Nebentext und Akzente 3 : 1).</p>` +
     bad
-      .map(
-        x =>
-          `<div class="cbad"><span class="cs" style="background:${resolved(x.b)};color:${resolved(x.f)}">Aa</span><div><b>${esc(x.l)}</b><small>${x.r.toFixed(1).replace('.', ',')} : 1, nötig ${String(x.min).replace('.', ',')} : 1</small></div><button class="btn sm" data-fix="${x.f}|${x.b}|${x.min}">Verbessern</button></div>`
-      )
-      .join('');
+      .map(x => {
+        const c = suggestFg(x.f, x.b, x.min),
+          bg = resolved(x.b);
+        return `<div class="cbad"><span class="cs2"><span class="cs" style="background:${bg};color:${resolved(x.f)}" title="Jetzt">Aa</span>${c ? `→<span class="cs" style="background:${bg};color:${c}" title="Vorschlag">Aa</span>` : ''}</span><div><b>${esc(x.l)}</b><small>${x.r.toFixed(1).replace('.', ',')} : 1, nötig ${String(x.min).replace('.', ',')} : 1</small></div><button class="btn sm" data-fix="${x.f}|${x.b}|${x.min}">Verbessern</button></div>`;
+      })
+      .join('') +
+    (bad.length > 1 ? '<button class="btn sm" data-fixall>Alle verbessern</button>' : '');
 }
-function fixContrast(f, b, min) {
-  snapshot();
+/* smallest lightness change that makes a text colour readable on all its backgrounds, or at least on this one */
+function suggestFg(f, b, min) {
   const cur = rgbaArr(resolved(f));
-  if (!cur) return;
-  let lab = toLab(cur.slice(0, 3));
-  const bgL = relLum(flat(rgbaArr(resolved(b)), rgbaArr(resolved('--tsv-bg'))));
-  const up = bgL < 0.5;
-  for (let i = 0; i < 60; i++) {
-    lab = [Math.max(0, Math.min(1, lab[0] + (up ? 0.012 : -0.012))), lab[1] * 0.97, lab[2] * 0.97];
-    const rgb = fromLab(lab).map(v => Math.max(0, Math.min(255, Math.round(v))));
-    S.ov[f] =
-      '#' +
-      rgb
-        .map(v => v.toString(16).padStart(2, '0'))
-        .join('')
-        .toUpperCase();
-    applyAll();
-    if (ratio(f, b) >= min) break;
-  }
+  if (!cur) return null;
+  const base = rgbaArr(resolved('--tsv-bg')) || [30, 30, 30, 1];
+  const lumOf = n => {
+    const c = rgbaArr(resolved(n));
+    return c && relLum(flat(c, base));
+  };
+  const all = CPAIRS.filter(p => p[0] === f)
+    .map(p => [lumOf(p[1]), p[3]])
+    .filter(x => x[0] != null);
+  const lab = toLab(flat(cur, base));
+  for (const refs of [all, [[lumOf(b), min]]])
+    for (let d = 0; d <= 1; d += 0.01)
+      for (const L of [lab[0] + d, lab[0] - d]) {
+        if (L < 0 || L > 1) continue;
+        const k = 1 - d * 0.8;
+        const c = fromLab([L, lab[1] * k, lab[2] * k]).map(v => Math.max(0, Math.min(255, Math.round(v))));
+        const l = relLum(c);
+        if (refs.every(([r, m]) => (Math.max(l, r) + 0.05) / (Math.min(l, r) + 0.05) >= m + 0.02)) return rgbStr(c, 1);
+      }
+  return null;
+}
+const badPairs = () => CPAIRS.filter(([f, b, , m]) => (ratio(f, b) ?? 99) < m);
+function fixContrast(f, b, min) {
+  const c = suggestFg(f, b, min);
+  if (!c) return;
+  snapshot();
+  S.ov[f] = c;
+  applyAll();
   renderAll();
   renderSimple();
   toast(`${f} angepasst.`);
 }
+function fixAllContrast() {
+  snapshot();
+  /* a colour can be text in one pair and background in another, so look again after each round */
+  for (let i = 0; i < 4 && badPairs().length; i++)
+    for (const [f, b, , m] of badPairs()) {
+      if (ratio(f, b) >= m) continue;
+      const c = suggestFg(f, b, m);
+      if (c) S.ov[f] = c;
+      applyAll();
+    }
+  renderAll();
+  renderSimple();
+  toast(
+    badPairs().length
+      ? 'Nicht alle Farbpaare ließen sich zugleich verbessern.'
+      : 'Alle Farbpaare sind jetzt gut lesbar.',
+    5000
+  );
+}
 document.addEventListener('click', e => {
+  if (e.target.closest('[data-fixall]')) return fixAllContrast();
   const b = e.target.closest('[data-fix]');
   if (b) {
     const [f, bg, m] = b.dataset.fix.split('|');
@@ -1676,6 +1711,25 @@ function saveDrafts(d) {
     return false;
   }
 }
+/* saves the current state as a draft: 'ok', 'noimg' when it only fit without pictures, or false */
+function storeDraft(name) {
+  const L = drafts();
+  const entry = {
+    name,
+    ts: Date.now(),
+    base: S.base,
+    n: Object.keys(S.ov).length,
+    state: stateJ(),
+    meta: metaVals(),
+    tpl: !S.tplOff && S.tpl ? S.tpl : null
+  };
+  const ex = L.findIndex(x => x.name === name);
+  if (ex >= 0) L[ex] = entry;
+  else L.unshift(entry);
+  if (saveDrafts(L)) return 'ok';
+  entry.state = JSON.stringify({ ...JSON.parse(entry.state), imgs: {} });
+  return saveDrafts(L) && 'noimg';
+}
 function dlg(html, cls = '') {
   let d = $('#sdlg');
   if (!d) {
@@ -1703,9 +1757,13 @@ function renderDrafts() {
     `<div class="dh"><h2>Entwürfe</h2><button class="ib" data-d="close" aria-label="Schließen">×</button></div>
   <p class="note">Entwürfe liegen nur in diesem Browser. Dein aktueller Stand wird zusätzlich automatisch gespeichert.</p>
   <div class="dsave"><input id="dname" placeholder="Name für den aktuellen Stand" value="${esc(metaVals().fName || 'Mein Theme')}"><button class="btn primary" data-d="save">Speichern</button></div>
-  <div class="dlist">${list.length ? list.map((x, i) => `<div class="drow" data-i="${i}"><div><b>${esc(x.name)}</b><small>${new Date(x.ts).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' })} · ${x.base === 'light' ? 'Light' : 'Dark'} · ${x.n} Farben</small></div><button class="btn sm" data-d="load">Laden</button><button class="btn sm" data-d="dup">Duplizieren</button><button class="btn sm" data-d="ren">Umbenennen</button><button class="btn sm" data-d="del">Löschen</button></div>`).join('') : '<p class="note">Noch keine Entwürfe gespeichert.</p>'}</div><p class="note" id="dmsg" aria-live="polite"></p>`,
+  <div class="dlist">${list.length ? list.map((x, i) => `<div class="drow" data-i="${i}"><input type="checkbox" class="dpick" aria-label="Für ein Paket auswählen" title="Für ein Paket auswählen"><div><b>${esc(x.name)}</b><small>${new Date(x.ts).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' })} · ${x.base === 'light' ? 'Light' : 'Dark'} · ${x.n} Farben</small></div><button class="btn sm" data-d="load">Laden</button><button class="btn sm" data-d="dup">Duplizieren</button><button class="btn sm" data-d="ren">Umbenennen</button><button class="btn sm" data-d="del">Löschen</button></div>`).join('') : '<p class="note">Noch keine Entwürfe gespeichert.</p>'}</div>${list.length > 1 ? '<div class="dpack"><b>Mehrere Entwürfe als ein Paket</b><p class="note">Hak mindestens zwei Entwürfe an. Im Client erscheint dann jeder als eigenes Theme, zwischen denen du umschalten kannst.</p><div class="dsave"><input id="pname" maxlength="24" placeholder="Name des Pakets" aria-label="Name des Pakets"><button class="btn primary" data-d="pack" disabled>Paket exportieren</button></div></div>' : ''}<p class="note" id="dmsg" aria-live="polite"></p>`,
     'drafts'
   );
+  c.onchange = () => {
+    const b = c.querySelector('[data-d=pack]');
+    if (b) b.disabled = c.querySelectorAll('.dpick:checked').length < 2;
+  };
   c.onclick = e => {
     const b = e.target.closest('[data-d]');
     if (!b) return;
@@ -1717,27 +1775,37 @@ function renderDrafts() {
       $('#dmsg').textContent = t;
     };
     if (a === 'close') closeDlg();
+    if (a === 'pack') {
+      const sel = [...c.querySelectorAll('.dpick')].flatMap((x, k) => (x.checked ? [L[k]] : []));
+      const name = $('#pname').value.trim();
+      if (!name) {
+        m('Gib dem Paket einen Namen.');
+        $('#pname').focus();
+        return;
+      }
+      b.disabled = true;
+      m('Paket wird erstellt …');
+      exportPack(name, sel).then(closeDlg, () => {
+        b.disabled = false;
+        m('Paket konnte nicht erstellt werden.');
+      });
+    }
     if (a === 'save') {
       const name = $('#dname').value.trim() || 'Entwurf';
-      const st = { state: stateJ(), meta: metaVals() };
-      let entry = { name, ts: Date.now(), base: S.base, n: Object.keys(S.ov).length, ...st };
-      const ex = L.findIndex(x => x.name === name);
-      if (ex >= 0) L[ex] = entry;
-      else L.unshift(entry);
-      if (!saveDrafts(L)) {
-        entry.state = JSON.stringify({ ...JSON.parse(entry.state), imgs: {} });
-        if (ex >= 0) L[ex] = entry;
-        if (saveDrafts(L)) {
-          renderDrafts();
-          $('#dmsg').textContent = 'Gespeichert, aber ohne Bilder: Der Speicher des Browsers ist voll.';
-        } else m('Speichern nicht möglich: Der Speicher des Browsers ist voll.');
+      const r = storeDraft(name);
+      if (!r) {
+        m('Speichern nicht möglich: Der Speicher des Browsers ist voll.');
         return;
       }
       renderDrafts();
-      $('#dmsg').textContent = `„${name}“ gespeichert.`;
+      $('#dmsg').textContent =
+        r === 'ok' ? `„${name}“ gespeichert.` : 'Gespeichert, aber ohne Bilder: Der Speicher des Browsers ist voll.';
     }
     if (a === 'load') {
       snapshot();
+      /* older drafts do not know their template */
+      if (L[i].tpl) S.tpl = L[i].tpl;
+      S.tplOff = !L[i].tpl;
       restore(L[i].state);
       if (L[i].meta)
         Object.entries(L[i].meta).forEach(([k, v]) => {
@@ -2095,7 +2163,7 @@ const QOL_CSS = `
 .btn.sm{min-height:28px;padding:0 10px;font-size:12.5px}.btn.danger{color:#c62828;border-color:#c62828}
 .basemsg{margin:-4px 0 10px;font-size:13px;color:var(--sub);display:flex;gap:10px;align-items:center;flex-wrap:wrap}.basemsg[hidden]{display:none}
 #beforeBtn[aria-pressed=true],#markBtn[aria-pressed=true]{background:var(--ptr);color:#fff;border-color:var(--ptr)}
-.cbad{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
+.cbad{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
 .cbad .cs{width:40px;height:32px;border-radius:7px;display:grid;place-items:center;font-weight:700;border:1px solid var(--line)}.cbad small{display:block;color:var(--sub);font-size:12px}
 .fnt{display:grid;gap:10px}.fnt label{display:grid;gap:4px;font-size:13px}.fnt select,.fnt input:not([type=range]){min-height:34px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);padding:0 8px;font:inherit;font-size:13.5px}
 #sdlg{position:fixed;inset:0;z-index:80;background:rgba(10,14,24,.45);display:grid;place-items:center;padding:20px}#sdlg[hidden]{display:none}
@@ -2113,7 +2181,7 @@ const QOL_CSS = `
 .sdlg-c .dh{display:flex;justify-content:space-between;align-items:center;gap:10px}.sdlg-c h2{margin:0;font-size:18px}
 .sdlg-c p{line-height:1.5}
 .dsave{display:flex;gap:8px;margin:10px 0}.dsave input,.dren{flex:1;min-height:36px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font:inherit;background:var(--bg);color:var(--ink)}
-.drow{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto auto;gap:6px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.drow small{display:block;color:var(--sub);font-size:12px}
+.drow{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto auto;gap:6px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.drow small{display:block;color:var(--sub);font-size:12px}
 .dots{display:flex;gap:6px;justify-content:center;margin:14px 0}.dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--ptr)}
 .dbtns{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
 table.keys{width:100%;border-collapse:collapse;margin:10px 0}table.keys td{padding:6px 4px;border-top:1px solid var(--line);font-size:13.5px}kbd{font:600 12px ui-monospace,Consolas,monospace;background:var(--bg);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:2px 6px;white-space:nowrap}

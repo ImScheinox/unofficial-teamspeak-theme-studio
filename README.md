@@ -25,7 +25,7 @@ An unofficial, browser-based theme editor for TeamSpeak 6. The preview is a repl
 2. Unzip it to `%APPDATA%\TeamSpeak\Default\extensions\` (Windows).
 3. In the client, enable "User theme" under **Settings → Appearance** and select the theme.
 
-Themes that change the row heights of the server tree, like the TeamSpeak 3 template, need one extra step: the client only measures the rows again when the display size changes. After switching to or away from such a theme, set the display size under **Settings → Appearance** to another size and back, or restart the client. Otherwise rows overlap or leave gaps.
+Themes that change the row heights or spacing of the server tree, like the TeamSpeak 3 and Windows XP templates, need one extra step: the client only measures the rows again when the display size changes. After switching to or away from such a theme, set the display size under **Settings → Appearance** to another size and back, or restart the client. Otherwise rows overlap or leave gaps.
 
 ### Repository layout
 
@@ -113,7 +113,7 @@ Ein inoffizieller Theme-Editor für TeamSpeak 6 im Browser. Die Vorschau ist ein
 2. Die ZIP entpacken nach `%APPDATA%\TeamSpeak\Default\extensions\` (Windows).
 3. Im Client unter **Einstellungen → Erscheinungsbild** „Benutzer-Theme“ einschalten und das Theme wählen.
 
-Themes, die die Zeilenhöhen im Server-Baum ändern, wie die TeamSpeak-3-Vorlage, brauchen einen Schritt mehr: Der Client misst die Zeilen erst neu, wenn sich die Anzeigengröße ändert. Nach dem Wechsel zu oder weg von so einem Theme unter **Einstellungen → Erscheinungsbild** die Anzeigengröße einmal umstellen und zurück, oder den Client neu starten. Sonst überlappen sich Zeilen oder es entstehen Lücken.
+Themes, die Zeilenhöhen oder Abstände im Server-Baum ändern, wie die Vorlagen TeamSpeak 3 und Windows XP, brauchen einen Schritt mehr: Der Client misst die Zeilen erst neu, wenn sich die Anzeigengröße ändert. Nach dem Wechsel zu oder weg von so einem Theme unter **Einstellungen → Erscheinungsbild** die Anzeigengröße einmal umstellen und zurück, oder den Client neu starten. Sonst überlappen sich Zeilen oder es entstehen Lücken.
 
 ### Aufbau des Repos
 
