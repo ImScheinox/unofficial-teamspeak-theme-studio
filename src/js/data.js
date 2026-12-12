@@ -648,7 +648,7 @@ const OPTS = [
     id: 'treeGap',
     g: 'Server-Baum',
     l: 'Abstand zwischen Channels und Spacern',
-    d: 'Lücke zwischen den Channel- und Spacer-Zeilen im Server-Baum. 0 px lässt die Zeilen direkt aneinanderstoßen. Standard im Client: 14 px (--channel-spacing).',
+    d: 'Lücke zwischen den Channel- und Spacer-Zeilen im Server-Baum. 0 px lässt die Zeilen direkt aneinanderstoßen. Standard im Client: 14 px (--channel-spacing). Der Client übernimmt geänderte Höhen erst nach einem Wechsel der Anzeigengröße (z. B. auf Mittel und zurück) oder einem Neustart, auch wenn man danach zu einem anderen Theme wechselt.',
     range: [0, 40, 1, 14, 'px'],
     /* The client insets the channel background by half the spacing, but its highlight and outline (e.g. the red
        ring of a full channel) by a fixed amount that only fits the default; outside hover they would not match */
@@ -661,7 +661,7 @@ const OPTS = [
     id: 'chanHeight',
     g: 'Server-Baum',
     l: 'Höhe der Channel-Zeilen',
-    d: 'Höhe einer Channel-Zeile im Server-Baum, ohne den Abstand darunter. Spacer haben eine eigene Einstellung. Standard im Client: 30 px.',
+    d: 'Höhe einer Channel-Zeile im Server-Baum, ohne den Abstand darunter. Spacer haben eine eigene Einstellung. Standard im Client: 30 px. Der Client übernimmt geänderte Höhen erst nach einem Wechsel der Anzeigengröße (z. B. auf Mittel und zurück) oder einem Neustart, auch wenn man danach zu einem anderen Theme wechselt.',
     range: [16, 64, 1, 30, 'px'],
     css: v =>
       `html:root,html ::before,html ::after{--ts-tree-channel-height-default:calc(${v}px + var(--channel-spacing))!important}`,
@@ -671,7 +671,7 @@ const OPTS = [
     id: 'spacerHeight',
     g: 'Server-Baum',
     l: 'Höhe der Spacer-Zeilen',
-    d: 'Höhe einer Spacer-Zeile ([spacer], [cspacer] …) im Server-Baum, ohne den Abstand darunter. Unabhängig von den Channels. Standard im Client: 30 px.',
+    d: 'Höhe einer Spacer-Zeile ([spacer], [cspacer] …) im Server-Baum, ohne den Abstand darunter. Unabhängig von den Channels. Standard im Client: 30 px. Der Client übernimmt geänderte Höhen erst nach einem Wechsel der Anzeigengröße (z. B. auf Mittel und zurück) oder einem Neustart, auch wenn man danach zu einem anderen Theme wechselt.',
     range: [8, 64, 1, 30, 'px'],
     css: v =>
       `html:root,html ::before,html ::after{--ts-tree-spacer-height-default:calc(${v}px + var(--channel-spacing))!important}`,
